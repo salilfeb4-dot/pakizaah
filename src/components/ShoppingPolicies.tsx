@@ -288,25 +288,25 @@ export const ShoppingPoliciesSection: React.FC = () => {
   return (
     <section
       id="shopping-policies"
-      className="relative py-24 md:py-36 px-4 sm:px-6 md:px-10 bg-[#0a0a0a] border-t border-white/5 overflow-hidden"
+      className="relative py-24 md:py-36 px-4 sm:px-6 md:px-10 bg-[#14100b] border-t border-[#c9a259]/20 overflow-hidden"
     >
-      {/* Subtle Ambient Luxury Gold Glow */}
+      {/* Subtle Ambient Candlelit Antique Gold Glow */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
         style={{
           background:
-            'radial-gradient(ellipse 65% 50% at 50% 0%, rgba(212, 175, 55, 0.09) 0%, rgba(10, 10, 10, 0) 75%)',
+            'radial-gradient(ellipse 65% 50% at 50% 0%, rgba(201, 162, 89, 0.12) 0%, rgba(20, 16, 11, 0) 75%)',
         }}
       />
 
       <div className="relative max-w-[1320px] mx-auto">
-        {/* Outer Ornamental Frame */}
-        <div className="relative border border-[#D4AF37]/25 bg-gradient-to-b from-white/[0.025] via-[#0d0c0a]/80 to-[#0a0a0a] p-6 sm:p-10 md:p-16 lg:p-20 shadow-[0_30px_100px_rgba(0,0,0,0.65)]">
+        {/* Outer Ornamental Heirloom Frame */}
+        <div className="relative antique-frame antique-surface p-6 sm:p-10 md:p-16 lg:p-20">
           {/* Corner Filigree Accents */}
-          <span className="pointer-events-none absolute top-3 left-3 w-5 h-5 border-t border-l border-[#D4AF37]/60" />
-          <span className="pointer-events-none absolute top-3 right-3 w-5 h-5 border-t border-r border-[#D4AF37]/60" />
-          <span className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 border-b border-l border-[#D4AF37]/60" />
-          <span className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 border-b border-r border-[#D4AF37]/60" />
+          <span className="pointer-events-none absolute top-4 left-4 w-6 h-6 border-t border-l border-[#c9a259]/75" />
+          <span className="pointer-events-none absolute top-4 right-4 w-6 h-6 border-t border-r border-[#c9a259]/75" />
+          <span className="pointer-events-none absolute bottom-4 left-4 w-6 h-6 border-b border-l border-[#c9a259]/75" />
+          <span className="pointer-events-none absolute bottom-4 right-4 w-6 h-6 border-b border-r border-[#c9a259]/75" />
 
           {/* Header Block */}
           <motion.div
@@ -314,34 +314,34 @@ export const ShoppingPoliciesSection: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="text-center max-w-3xl mx-auto space-y-6 pb-14 md:pb-20 border-b border-white/10"
+            className="text-center max-w-3xl mx-auto space-y-6 pb-14 md:pb-20 border-b border-[#c9a259]/20"
           >
-            <div className="inline-flex items-center gap-3 px-5 py-2 border border-[#D4AF37]/30 bg-[#D4AF37]/[0.06] rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
-              <span className="text-[9px] sm:text-[10px] tracking-[0.38em] uppercase font-semibold text-[#D4AF37]">
+            <div className="inline-flex items-center gap-3 px-5 py-2 border border-[#c9a259]/40 bg-[#c9a259]/[0.08] rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#e5ca8b]" />
+              <span className="text-[9px] sm:text-[10px] tracking-[0.38em] uppercase font-semibold text-[#e5ca8b]">
                 Shopping Policies &nbsp;|&nbsp; Terms &amp; Conditions
               </span>
             </div>
 
             <div className="space-y-3">
-              <h2 className="text-4xl sm:text-6xl md:text-7xl font-bodoni font-light tracking-[0.22em] uppercase text-[#fdfcf9]">
+              <h2 className="text-4xl sm:text-6xl md:text-7xl font-antique font-normal tracking-[0.26em] uppercase antique-gold-gradient">
                 PAKIZAAH
               </h2>
               <div className="flex items-center justify-center gap-4 pt-1">
-                <span className="h-[1px] w-14 sm:w-24 bg-gradient-to-r from-transparent to-[#D4AF37]/70" />
-                <span className="w-2 h-2 rotate-45 bg-[#D4AF37]" />
-                <span className="h-[1px] w-14 sm:w-24 bg-gradient-to-l from-transparent to-[#D4AF37]/70" />
+                <span className="h-[1px] w-16 sm:w-28 bg-gradient-to-r from-transparent via-[#c9a259]/70 to-[#c9a259]" />
+                <span className="w-2.5 h-2.5 rotate-45 border border-[#e5ca8b] bg-[#c9a259]/40" />
+                <span className="h-[1px] w-16 sm:w-28 bg-gradient-to-l from-transparent via-[#c9a259]/70 to-[#c9a259]" />
               </div>
             </div>
 
-            <p className="text-xl sm:text-2xl md:text-[26px] font-serif italic text-[#fdfcf9] pt-2">
+            <p className="text-xl sm:text-2xl md:text-[28px] font-serif italic text-[#f2e6cf] pt-2">
               Thank you for choosing PAKIZAAH!{' '}
               <span role="img" aria-label="heart" className="not-italic">
                 ❤️
               </span>
             </p>
 
-            <p className="text-sm sm:text-base text-white/70 leading-relaxed max-w-2xl mx-auto font-light">
+            <p className="text-sm sm:text-base text-[#cbbba0] leading-relaxed max-w-2xl mx-auto font-light">
               We truly appreciate your love and support. To ensure a smooth and delightful shopping
               experience, kindly read our policies carefully before placing your order.
             </p>
@@ -359,36 +359,36 @@ export const ShoppingPoliciesSection: React.FC = () => {
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.55, delay: (idx % 2) * 0.08 }}
                   className={cn(
-                    'group relative p-6 sm:p-8 border transition-all duration-500 flex flex-col justify-between gap-4',
+                    'group relative p-6 sm:p-8 antique-card flex flex-col justify-between gap-4',
                     policy.emphasis || policy.phoneHighlight
-                      ? 'border-[#D4AF37]/35 bg-gradient-to-br from-[#D4AF37]/[0.07] via-white/[0.02] to-transparent hover:border-[#D4AF37]/70'
-                      : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.035] hover:border-[#D4AF37]/40'
+                      ? 'border-[#c9a259]/45 bg-gradient-to-br from-[#c9a259]/[0.11] via-[#1b150e]/85 to-[#14100b]/90'
+                      : ''
                   )}
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3.5">
-                        <span className="font-bodoni italic text-2xl sm:text-3xl text-[#D4AF37] leading-none">
+                        <span className="font-bodoni italic text-2xl sm:text-3xl text-[#c9a259] leading-none">
                           {policy.numDisplay}
                         </span>
-                        <div className="h-5 w-[1px] bg-white/15" />
-                        <h3 className="text-xs sm:text-[13px] tracking-[0.22em] uppercase font-bold text-[#fdfcf9] leading-snug">
+                        <div className="h-5 w-[1px] bg-[#c9a259]/30" />
+                        <h3 className="text-xs sm:text-[13px] tracking-[0.22em] uppercase font-bold text-[#f2e6cf] leading-snug">
                           {policy.number}. {policy.title}
                         </h3>
                       </div>
-                      <div className="w-9 h-9 rounded-full border border-[#D4AF37]/25 bg-[#D4AF37]/[0.06] flex items-center justify-center shrink-0 text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-black transition-all duration-500">
+                      <div className="w-9 h-9 rounded-full border border-[#c9a259]/35 bg-[#c9a259]/[0.08] flex items-center justify-center shrink-0 text-[#e5ca8b] group-hover:bg-[#c9a259] group-hover:text-[#14100b] transition-all duration-500">
                         <IconComponent className="w-4 h-4" />
                       </div>
                     </div>
 
-                    <p className="text-sm sm:text-[15px] text-white/75 leading-relaxed font-light pl-0 sm:pl-1">
+                    <p className="text-sm sm:text-[15px] text-[#d5c5ab] leading-relaxed font-light pl-0 sm:pl-1">
                       {policy.description}
                     </p>
                   </div>
 
                   {policy.emphasis && (
-                    <div className="mt-2 px-4 py-3 border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-center">
-                      <p className="text-[11px] sm:text-xs tracking-[0.18em] uppercase font-bold text-[#D4AF37]">
+                    <div className="mt-2 px-4 py-3 border border-[#c9a259]/55 bg-[#c9a259]/12 text-center">
+                      <p className="text-[11px] sm:text-xs tracking-[0.18em] uppercase font-bold text-[#e5ca8b]">
                         {policy.emphasis}
                       </p>
                     </div>
@@ -403,7 +403,7 @@ export const ShoppingPoliciesSection: React.FC = () => {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#25D366]/15 hover:bg-[#25D366] text-[#25D366] hover:text-white border border-[#25D366]/45 transition-all duration-300 text-xs sm:text-sm tracking-[0.18em] font-bold"
+                        className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#25D366]/15 hover:bg-[#25D366] text-[#5ce18c] hover:text-white border border-[#25D366]/45 transition-all duration-300 text-xs sm:text-sm tracking-[0.18em] font-bold"
                       >
                         <WhatsAppGlyph className="w-4 h-4" />
                         <span>{policy.phoneHighlight}</span>
@@ -422,15 +422,15 @@ export const ShoppingPoliciesSection: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.8 }}
-            className="relative border border-[#D4AF37]/25 bg-gradient-to-b from-[#D4AF37]/[0.07] via-black/30 to-transparent p-8 sm:p-12 md:p-14 text-center space-y-8"
+            className="relative border border-[#c9a259]/35 bg-gradient-to-b from-[#c9a259]/[0.1] via-[#18120c]/75 to-transparent p-8 sm:p-12 md:p-14 text-center space-y-8"
           >
             <div className="space-y-3 max-w-2xl mx-auto">
-              <p className="text-[10px] sm:text-[11px] tracking-[0.45em] uppercase font-bold text-[#D4AF37]">
+              <p className="text-[10px] sm:text-[11px] tracking-[0.45em] uppercase font-bold text-[#e5ca8b]">
                 Need Assistance?
               </p>
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed font-light">
+              <p className="text-sm sm:text-base text-[#d5c5ab] leading-relaxed font-light">
                 For further information or queries, feel free to connect with us through{' '}
-                <span className="text-[#fdfcf9] font-medium">
+                <span className="text-[#f2e6cf] font-medium">
                   WhatsApp, Facebook, Instagram or TikTok
                 </span>
                 .
@@ -446,7 +446,7 @@ export const ShoppingPoliciesSection: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#25D366]/40 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-white transition-all duration-300 text-[10px] tracking-[0.28em] uppercase font-bold"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#25D366]/45 bg-[#25D366]/10 text-[#5ce18c] hover:bg-[#25D366] hover:text-white transition-all duration-300 text-[10px] tracking-[0.28em] uppercase font-bold"
               >
                 <WhatsAppGlyph className="w-3.5 h-3.5" />
                 WhatsApp
@@ -454,21 +454,21 @@ export const ShoppingPoliciesSection: React.FC = () => {
               {['Facebook', 'Instagram', 'TikTok'].map((channel) => (
                 <span
                   key={channel}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/15 bg-white/[0.03] text-white/75 text-[10px] tracking-[0.28em] uppercase font-semibold"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#c9a259]/25 bg-[#1b150e]/70 text-[#cbbba0] text-[10px] tracking-[0.28em] uppercase font-semibold"
                 >
                   {channel}
                 </span>
               ))}
             </div>
 
-            <div className="h-[1px] w-24 bg-[#D4AF37]/30 mx-auto" />
+            <div className="h-[1px] w-28 bg-gradient-to-r from-transparent via-[#c9a259]/50 to-transparent mx-auto" />
 
             {/* Warm Brand Sign-off */}
             <div className="space-y-4 max-w-xl mx-auto">
-              <p className="text-base sm:text-lg md:text-xl font-semibold tracking-wide text-[#fdfcf9]">
+              <p className="text-base sm:text-lg md:text-xl font-serif font-semibold tracking-wide text-[#f2e6cf]">
                 Let&apos;s make every shopping experience a gratifying one!
               </p>
-              <p className="text-sm sm:text-base text-white/70 font-light">
+              <p className="text-sm sm:text-base text-[#cbbba0] font-light">
                 Thank you for your time, trust and continued support.{' '}
                 <span role="img" aria-label="heart">
                   ❤️
@@ -476,13 +476,13 @@ export const ShoppingPoliciesSection: React.FC = () => {
               </p>
 
               <div className="pt-4 space-y-1.5">
-                <p className="text-[10px] tracking-[0.45em] uppercase text-white/50 font-semibold">
+                <p className="text-[10px] tracking-[0.45em] uppercase text-[#b5a387] font-semibold">
                   With Love,
                 </p>
-                <p className="text-2xl sm:text-3xl font-bodoni tracking-[0.26em] uppercase text-[#D4AF37]">
+                <p className="text-2xl sm:text-3xl font-antique tracking-[0.28em] uppercase antique-gold-gradient">
                   TEAM PAKIZAAH
                 </p>
-                <p className="text-base sm:text-lg font-serif italic text-[#fdfcf9]/85 pt-1">
+                <p className="text-base sm:text-lg font-serif italic text-[#e5ca8b]/90 pt-1">
                   Discover Yourself in PAKIZAAH.
                 </p>
               </div>
@@ -502,16 +502,16 @@ export const ShoppingPoliciesSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCopyPolicies}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 border border-[#D4AF37]/40 hover:border-[#D4AF37] bg-white/[0.03] hover:bg-[#D4AF37]/10 text-[#fdfcf9] text-[10px] tracking-[0.3em] uppercase font-bold transition-all duration-300 w-full sm:w-auto cursor-pointer"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 border border-[#c9a259]/50 hover:border-[#e5ca8b] bg-[#1b150e]/80 hover:bg-[#c9a259]/15 text-[#f2e6cf] text-[10px] tracking-[0.3em] uppercase font-bold transition-all duration-300 w-full sm:w-auto cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check className="w-4 h-4 text-[#D4AF37]" />
-                    <span className="text-[#D4AF37]">Policies Copied</span>
+                    <Check className="w-4 h-4 text-[#e5ca8b]" />
+                    <span className="text-[#e5ca8b]">Policies Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-[#D4AF37]" />
+                    <Copy className="w-4 h-4 text-[#e5ca8b]" />
                     <span>Copy Policies Text</span>
                   </>
                 )}
@@ -602,7 +602,7 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="absolute inset-0 bg-black/92 backdrop-blur-2xl"
+            className="absolute inset-0 bg-[#0d0a07]/92 backdrop-blur-2xl"
           />
 
           <motion.div
@@ -610,21 +610,21 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 18 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
-            className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto custom-scrollbar bg-[#11100e] border border-[#D4AF37]/30 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+            className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto custom-scrollbar antique-surface border border-[#c9a259]/40 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
           >
             {/* Sticky Header */}
-            <div className="sticky top-0 z-20 flex items-center justify-between px-6 sm:px-8 py-5 bg-[#11100e]/95 backdrop-blur-md border-b border-white/10">
+            <div className="sticky top-0 z-20 flex items-center justify-between px-6 sm:px-8 py-5 bg-[#18120c]/96 backdrop-blur-md border-b border-[#c9a259]/25">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 flex items-center justify-center text-[#25D366]">
+                <div className="w-9 h-9 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 flex items-center justify-center text-[#5ce18c]">
                   <WhatsAppGlyph className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[9px] tracking-[0.38em] uppercase text-[#D4AF37] font-bold">
+                  <p className="text-[9px] tracking-[0.38em] uppercase text-[#e5ca8b] font-bold">
                     {isSubmitted
                       ? 'Policies Message Shared'
                       : 'WhatsApp Concierge & Shopping Policies'}
                   </p>
-                  <h3 className="text-xl sm:text-2xl font-bodoni italic text-[#fdfcf9]">
+                  <h3 className="text-xl sm:text-2xl font-bodoni italic text-[#f2e6cf]">
                     {isSubmitted ? 'Thank You for Choosing PAKIZAAH' : 'Submit WhatsApp Inquiry'}
                   </h3>
                 </div>
@@ -632,7 +632,7 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="p-2 text-white/50 hover:text-white transition-colors cursor-pointer"
+                className="p-2 text-[#cbbba0] hover:text-[#f2e6cf] transition-colors cursor-pointer"
                 aria-label="Close WhatsApp modal"
               >
                 <X className="w-6 h-6" />
@@ -643,13 +643,13 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
               /* Post-Submission Confirmation Screen showing the Policies message sent to the customer */
               <div className="p-6 sm:p-8 md:p-10 space-y-8">
                 <div className="text-center space-y-3">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-[#25D366]/15 border border-[#25D366]/40 flex items-center justify-center text-[#25D366]">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-[#25D366]/15 border border-[#25D366]/40 flex items-center justify-center text-[#5ce18c]">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h4 className="text-2xl sm:text-3xl font-bodoni italic text-[#D4AF37]">
+                  <h4 className="text-2xl sm:text-3xl font-bodoni italic antique-gold-gradient">
                     WhatsApp Message Ready &amp; Policies Included
                   </h4>
-                  <p className="text-xs sm:text-sm text-white/70 max-w-xl mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#cbbba0] max-w-xl mx-auto leading-relaxed">
                     Your inquiry and PAKIZAAH&apos;s complete Shopping Policies message have been
                     prepared for WhatsApp. For your convenience, here is your copy of our Shopping
                     Policies &amp; Terms &amp; Conditions:
@@ -657,9 +657,9 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                 </div>
 
                 {/* WhatsApp-Style Policies Message Card */}
-                <div className="relative rounded-lg border border-[#25D366]/30 bg-[#0c1a13]/70 p-5 sm:p-7 space-y-5">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <div className="flex items-center gap-2 text-[#25D366]">
+                <div className="relative border border-[#c9a259]/35 bg-[#120e09]/85 p-5 sm:p-7 space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#c9a259]/20 pb-3">
+                    <div className="flex items-center gap-2 text-[#5ce18c]">
                       <WhatsAppGlyph className="w-4 h-4" />
                       <span className="text-[10px] tracking-[0.28em] uppercase font-bold">
                         Message Sent to Customer — PAKIZAAH Policies
@@ -668,25 +668,25 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyPolicies}
-                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase text-[#D4AF37] hover:text-white transition-colors font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase text-[#e5ca8b] hover:text-[#f2e6cf] transition-colors font-bold cursor-pointer"
                     >
                       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copied ? 'Copied' : 'Copy'}
                     </button>
                   </div>
 
-                  <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-white/85">
+                  <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed text-[#d5c5ab]">
                     <div className="space-y-1">
-                      <p className="font-bodoni text-lg tracking-[0.2em] text-[#D4AF37] uppercase">
+                      <p className="font-antique text-lg tracking-[0.22em] antique-gold-gradient uppercase">
                         PAKIZAAH
                       </p>
-                      <p className="text-[10px] tracking-[0.3em] uppercase text-white/60 font-bold">
+                      <p className="text-[10px] tracking-[0.3em] uppercase text-[#cbbba0]/80 font-bold">
                         SHOPPING POLICIES | TERMS &amp; CONDITIONS
                       </p>
-                      <p className="pt-1 font-serif italic text-sm text-[#fdfcf9]">
+                      <p className="pt-1 font-serif italic text-sm text-[#f2e6cf]">
                         Thank you for choosing PAKIZAAH! ❤️
                       </p>
-                      <p className="text-white/70">
+                      <p className="text-[#cbbba0]">
                         We truly appreciate your love and support. To ensure a smooth and delightful
                         shopping experience, kindly read our policies carefully before placing your
                         order.
@@ -697,19 +697,19 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                       {PAKIZAAH_POLICIES.map((p) => (
                         <div
                           key={p.number}
-                          className="p-3.5 bg-black/35 border border-white/10 rounded space-y-1"
+                          className="p-3.5 bg-[#1b150e]/85 border border-[#c9a259]/20 space-y-1"
                         >
-                          <p className="text-[10px] tracking-[0.16em] uppercase font-bold text-[#D4AF37]">
+                          <p className="text-[10px] tracking-[0.16em] uppercase font-bold text-[#e5ca8b]">
                             {p.number}. {p.title}
                           </p>
-                          <p className="text-[11px] sm:text-xs text-white/75">{p.description}</p>
+                          <p className="text-[11px] sm:text-xs text-[#d5c5ab]">{p.description}</p>
                           {p.emphasis && (
-                            <p className="text-[10px] tracking-[0.12em] uppercase font-bold text-[#D4AF37] pt-1">
+                            <p className="text-[10px] tracking-[0.12em] uppercase font-bold text-[#e5ca8b] pt-1">
                               {p.emphasis}
                             </p>
                           )}
                           {p.phoneHighlight && (
-                            <p className="text-xs font-bold text-[#25D366] pt-1">
+                            <p className="text-xs font-bold text-[#5ce18c] pt-1">
                               {p.phoneHighlight}
                             </p>
                           )}
@@ -717,24 +717,24 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                       ))}
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 space-y-1.5 text-center">
-                      <p className="text-[10px] tracking-[0.3em] uppercase font-bold text-[#D4AF37]">
+                    <div className="pt-3 border-t border-[#c9a259]/20 space-y-1.5 text-center">
+                      <p className="text-[10px] tracking-[0.3em] uppercase font-bold text-[#e5ca8b]">
                         NEED ASSISTANCE?
                       </p>
-                      <p className="text-xs text-white/75">
+                      <p className="text-xs text-[#d5c5ab]">
                         For further information or queries, feel free to connect with us through
                         WhatsApp, Facebook, Instagram or TikTok.
                       </p>
-                      <p className="text-xs font-semibold text-white">
+                      <p className="text-xs font-semibold text-[#f2e6cf]">
                         Let&apos;s make every shopping experience a gratifying one!
                       </p>
-                      <p className="text-xs text-white/70">
+                      <p className="text-xs text-[#cbbba0]">
                         Thank you for your time, trust and continued support. ❤️
                       </p>
-                      <p className="text-xs font-bold tracking-[0.22em] text-[#D4AF37] pt-1">
+                      <p className="text-xs font-bold tracking-[0.22em] text-[#e5ca8b] pt-1">
                         WITH LOVE, TEAM PAKIZAAH
                       </p>
-                      <p className="font-serif italic text-xs text-white/80">
+                      <p className="font-serif italic text-xs text-[#d5c5ab]">
                         Discover Yourself in PAKIZAAH.
                       </p>
                     </div>
@@ -756,19 +756,19 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                     href={orderConfirmationWhatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2.5 border border-[#D4AF37]/60 bg-[#D4AF37]/10 hover:bg-[#D4AF37] text-[#D4AF37] hover:text-black py-4 px-5 text-[10px] tracking-[0.25em] uppercase font-bold transition-all"
+                    className="flex items-center justify-center gap-2.5 border border-[#c9a259]/60 bg-[#c9a259]/12 hover:bg-[#c9a259] text-[#e5ca8b] hover:text-[#14100b] py-4 px-5 text-[10px] tracking-[0.25em] uppercase font-bold transition-all"
                   >
                     <WhatsAppGlyph className="w-4 h-4" />
                     Confirm Order ({PAKIZAAH_ORDER_WHATSAPP_DISPLAY})
                   </a>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-white/10">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-[#c9a259]/20">
                   <a
                     href={buildWhatsAppLink('', PAKIZAAH_POLICIES_WHATSAPP_MESSAGE)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[10px] tracking-[0.25em] uppercase text-[#25D366] hover:underline font-bold"
+                    className="inline-flex items-center gap-2 text-[10px] tracking-[0.25em] uppercase text-[#5ce18c] hover:underline font-bold"
                   >
                     <Heart className="w-3.5 h-3.5" />
                     Save / Forward Policies Copy on WhatsApp
@@ -776,7 +776,7 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="px-8 py-3 bg-white text-black text-[10px] tracking-[0.35em] uppercase font-bold hover:bg-[#D4AF37] transition-all cursor-pointer"
+                    className="px-8 py-3 antique-btn-primary text-[10px] tracking-[0.35em] uppercase font-bold transition-all cursor-pointer"
                   >
                     Done
                   </button>
@@ -787,34 +787,34 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
               <form onSubmit={handleSubmitWhatsApp} className="p-6 sm:p-8 md:p-10 space-y-7">
                 {/* Selected Piece(s) Summary */}
                 <div className="space-y-3">
-                  <p className="text-[10px] tracking-[0.35em] uppercase text-white/40 font-bold">
+                  <p className="text-[10px] tracking-[0.35em] uppercase text-[#cbbba0]/70 font-bold">
                     {items.length === 1 ? 'Selected Piece' : `Selected Pieces (${items.length})`}
                   </p>
                   <div className="space-y-2.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
                     {items.map((item, idx) => (
                       <div
                         key={item.id || idx}
-                        className="flex items-center gap-4 p-3 bg-white/[0.03] border border-white/10"
+                        className="flex items-center gap-4 p-3 bg-[#1b150e]/85 border border-[#c9a259]/25"
                       >
                         {item.image && (
                           <img
                             src={sanitizeMediaUrl(item.image)}
                             alt={item.name}
                             referrerPolicy="no-referrer"
-                            className="w-14 h-16 object-cover border border-white/10 shrink-0"
+                            className="w-14 h-16 object-cover border border-[#c9a259]/25 shrink-0"
                           />
                         )}
                         <div className="min-w-0 flex-1 space-y-1">
                           {item.code && (
-                            <span className="inline-block bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40 text-[8px] font-mono font-bold tracking-wider px-2 py-0.5 uppercase">
+                            <span className="inline-block bg-[#c9a259]/15 text-[#e5ca8b] border border-[#c9a259]/45 text-[8px] font-mono font-bold tracking-wider px-2 py-0.5 uppercase">
                               CODE: {item.code}
                             </span>
                           )}
-                          <p className="text-sm font-bodoni uppercase tracking-wider text-white truncate">
+                          <p className="text-sm font-bodoni uppercase tracking-wider text-[#f2e6cf] truncate">
                             {item.name}
                           </p>
                           {(item.salePrice || item.price) && (
-                            <p className="text-[11px] tracking-[0.15em] text-[#D4AF37] font-semibold">
+                            <p className="text-[11px] tracking-[0.15em] text-[#e5ca8b] font-semibold">
                               {item.salePrice || item.price}
                             </p>
                           )}
@@ -827,7 +827,7 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                 {/* Optional Customer Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[9px] tracking-[0.3em] uppercase text-white/50 font-semibold">
+                    <label className="text-[9px] tracking-[0.3em] uppercase text-[#cbbba0]/80 font-semibold">
                       Your Name (Optional)
                     </label>
                     <input
@@ -835,11 +835,11 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="e.g., Priya Sharma"
-                      className="w-full bg-white/5 border border-white/15 px-4 py-3 text-xs text-white outline-none focus:border-[#D4AF37] transition-colors"
+                      className="w-full bg-[#14100b]/80 border border-[#c9a259]/25 px-4 py-3 text-xs text-[#f2e6cf] placeholder:text-[#cbbba0]/40 outline-none focus:border-[#e5ca8b] transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[9px] tracking-[0.3em] uppercase text-white/50 font-semibold">
+                    <label className="text-[9px] tracking-[0.3em] uppercase text-[#cbbba0]/80 font-semibold">
                       Size / Delivery Preference (Optional)
                     </label>
                     <input
@@ -847,43 +847,43 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                       value={customerNote}
                       onChange={(e) => setCustomerNote(e.target.value)}
                       placeholder="e.g., Size M, Pick-up or Postal"
-                      className="w-full bg-white/5 border border-white/15 px-4 py-3 text-xs text-white outline-none focus:border-[#D4AF37] transition-colors"
+                      className="w-full bg-[#14100b]/80 border border-[#c9a259]/25 px-4 py-3 text-xs text-[#f2e6cf] placeholder:text-[#cbbba0]/40 outline-none focus:border-[#e5ca8b] transition-colors"
                     />
                   </div>
                 </div>
 
                 {/* Complete Shopping Policies | Terms & Conditions Panel */}
-                <div className="border border-[#D4AF37]/35 bg-gradient-to-b from-[#D4AF37]/[0.07] to-black/40">
+                <div className="border border-[#c9a259]/40 bg-gradient-to-b from-[#c9a259]/[0.09] to-[#120e09]/70">
                   <button
                     type="button"
                     onClick={() => setShowAllPolicies((prev) => !prev)}
-                    className="w-full flex items-center justify-between px-5 py-4 border-b border-[#D4AF37]/20 text-left cursor-pointer"
+                    className="w-full flex items-center justify-between px-5 py-4 border-b border-[#c9a259]/25 text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <FileText className="w-4 h-4 text-[#D4AF37]" />
+                      <FileText className="w-4 h-4 text-[#e5ca8b]" />
                       <div>
-                        <p className="text-[10px] sm:text-[11px] tracking-[0.3em] uppercase font-bold text-[#D4AF37]">
+                        <p className="text-[10px] sm:text-[11px] tracking-[0.3em] uppercase font-bold text-[#e5ca8b]">
                           PAKIZAAH — Shopping Policies | Terms &amp; Conditions
                         </p>
-                        <p className="text-[10px] text-white/55 mt-0.5">
+                        <p className="text-[10px] text-[#cbbba0]/75 mt-0.5">
                           Automatically included in your WhatsApp message for your reference
                         </p>
                       </div>
                     </div>
                     {showAllPolicies ? (
-                      <ChevronUp className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                      <ChevronUp className="w-4 h-4 text-[#e5ca8b] shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-[#e5ca8b] shrink-0" />
                     )}
                   </button>
 
                   {showAllPolicies && (
                     <div className="p-5 max-h-72 overflow-y-auto custom-scrollbar space-y-4">
-                      <div className="space-y-1 text-center pb-3 border-b border-white/10">
-                        <p className="font-serif italic text-base text-[#fdfcf9]">
+                      <div className="space-y-1 text-center pb-3 border-b border-[#c9a259]/20">
+                        <p className="font-serif italic text-base text-[#f2e6cf]">
                           Thank you for choosing PAKIZAAH! ❤️
                         </p>
-                        <p className="text-xs text-white/65 leading-relaxed">
+                        <p className="text-xs text-[#cbbba0] leading-relaxed">
                           We truly appreciate your love and support. To ensure a smooth and
                           delightful shopping experience, kindly read our policies carefully before
                           placing your order.
@@ -894,21 +894,21 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                         {PAKIZAAH_POLICIES.map((policy) => (
                           <div
                             key={policy.number}
-                            className="p-3.5 bg-white/[0.025] border border-white/10 space-y-1"
+                            className="p-3.5 bg-[#1b150e]/75 border border-[#c9a259]/20 space-y-1"
                           >
-                            <p className="text-[10px] tracking-[0.2em] uppercase font-bold text-[#D4AF37]">
+                            <p className="text-[10px] tracking-[0.2em] uppercase font-bold text-[#e5ca8b]">
                               {policy.number}. {policy.title}
                             </p>
-                            <p className="text-xs text-white/80 leading-relaxed">
+                            <p className="text-xs text-[#d5c5ab] leading-relaxed">
                               {policy.description}
                             </p>
                             {policy.emphasis && (
-                              <p className="text-[10px] tracking-[0.15em] uppercase font-bold text-[#D4AF37] pt-1">
+                              <p className="text-[10px] tracking-[0.15em] uppercase font-bold text-[#e5ca8b] pt-1">
                                 {policy.emphasis}
                               </p>
                             )}
                             {policy.phoneHighlight && (
-                              <p className="text-xs font-bold text-[#25D366] pt-1">
+                              <p className="text-xs font-bold text-[#5ce18c] pt-1">
                                 {policy.phoneHighlight}
                               </p>
                             )}
@@ -916,24 +916,24 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                         ))}
                       </div>
 
-                      <div className="pt-3 border-t border-white/10 text-center space-y-1.5">
-                        <p className="text-[10px] tracking-[0.3em] uppercase font-bold text-[#D4AF37]">
+                      <div className="pt-3 border-t border-[#c9a259]/20 text-center space-y-1.5">
+                        <p className="text-[10px] tracking-[0.3em] uppercase font-bold text-[#e5ca8b]">
                           NEED ASSISTANCE?
                         </p>
-                        <p className="text-xs text-white/70">
+                        <p className="text-xs text-[#cbbba0]">
                           For further information or queries, feel free to connect with us through
                           WhatsApp, Facebook, Instagram or TikTok.
                         </p>
-                        <p className="text-xs font-semibold text-white">
+                        <p className="text-xs font-semibold text-[#f2e6cf]">
                           Let&apos;s make every shopping experience a gratifying one!
                         </p>
-                        <p className="text-xs text-white/70">
+                        <p className="text-xs text-[#cbbba0]">
                           Thank you for your time, trust and continued support. ❤️
                         </p>
-                        <p className="text-xs font-bold tracking-[0.25em] text-[#D4AF37] pt-1">
+                        <p className="text-xs font-bold tracking-[0.25em] text-[#e5ca8b] pt-1">
                           WITH LOVE, TEAM PAKIZAAH
                         </p>
-                        <p className="text-xs font-serif italic text-white/80">
+                        <p className="text-xs font-serif italic text-[#d5c5ab]">
                           Discover Yourself in PAKIZAAH.
                         </p>
                       </div>
@@ -942,16 +942,16 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                 </div>
 
                 {/* Policy Acknowledgment */}
-                <label className="flex items-start gap-3 cursor-pointer select-none p-3.5 bg-white/[0.02] border border-white/10 hover:border-[#D4AF37]/40 transition-colors">
+                <label className="flex items-start gap-3 cursor-pointer select-none p-3.5 bg-[#1b150e]/70 border border-[#c9a259]/25 hover:border-[#e5ca8b]/50 transition-colors">
                   <input
                     type="checkbox"
                     checked={acknowledged}
                     onChange={(e) => setAcknowledged(e.target.checked)}
-                    className="mt-0.5 accent-[#D4AF37] w-4 h-4 shrink-0 cursor-pointer"
+                    className="mt-0.5 accent-[#c9a259] w-4 h-4 shrink-0 cursor-pointer"
                   />
-                  <span className="text-xs text-white/80 leading-relaxed">
+                  <span className="text-xs text-[#d5c5ab] leading-relaxed">
                     I have read and acknowledge{' '}
-                    <span className="text-[#D4AF37] font-semibold">
+                    <span className="text-[#e5ca8b] font-semibold">
                       PAKIZAAH&apos;s Shopping Policies &amp; Terms &amp; Conditions
                     </span>
                     , and understand that the Policies message will be included with my WhatsApp
@@ -972,7 +972,7 @@ export const WhatsAppInquiryModal: React.FC<WhatsAppInquiryModalProps> = ({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="px-6 py-4 border border-white/15 hover:border-white/40 text-white/70 hover:text-white text-[10px] tracking-[0.3em] uppercase font-bold transition-all cursor-pointer"
+                    className="px-6 py-4 border border-[#c9a259]/30 hover:border-[#e5ca8b] text-[#cbbba0] hover:text-[#f2e6cf] text-[10px] tracking-[0.3em] uppercase font-bold transition-all cursor-pointer"
                   >
                     Cancel
                   </button>

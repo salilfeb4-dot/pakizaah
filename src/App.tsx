@@ -300,6 +300,7 @@ const JEWELRY_SUBCATEGORIES = [
 
 const APPAREL_SUBCATEGORIES = [
   "Designer Sarees",
+  "Designer Suits",
   "Designer Coord sets",
   "Designer Lehangas",
   "Premium Chikankari collection",
@@ -351,13 +352,15 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
     <>
       <nav className={cn(
         "fixed top-0 w-full z-[200] transition-all duration-1000 px-6 md:px-10 py-6 md:py-8 flex items-center justify-between",
-        isScrolled || activePage !== 'home' ? "bg-black/90 backdrop-blur-xl border-b border-white/5" : "bg-transparent"
+        isScrolled || activePage !== 'home'
+          ? "bg-[#14100b]/94 backdrop-blur-xl border-b border-[#c9a259]/30 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+          : "bg-gradient-to-b from-[#14100b]/85 via-[#14100b]/35 to-transparent"
       )}>
         <div className="flex gap-4 md:gap-10 items-center">
-          <button onClick={() => setIsMenuOpen(true)} className="group p-2">
+          <button onClick={() => setIsMenuOpen(true)} className="group p-2 text-[#f2e6cf] hover:text-[#e5ca8b] transition-colors cursor-pointer">
             <Menu className="w-5 h-5 hover:scale-110 transition-transform" />
           </button>
-          <div className="hidden lg:flex gap-10 text-[12px] tracking-[0.5em] uppercase font-bold opacity-80 items-center">
+          <div className="hidden lg:flex gap-10 text-[12px] tracking-[0.5em] uppercase font-bold items-center text-[#e6d7bd]">
             {menuItems.map(item => (
               <div 
                 key={item.id} 
@@ -371,20 +374,20 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
                     onSubcategoryChange(null);
                   }} 
                   className={cn(
-                    "transition-all uppercase flex items-center gap-2",
+                    "transition-all uppercase flex items-center gap-2 cursor-pointer",
                     item.id === 'collections'
-                      ? "px-5 py-2.5 rounded-sm border border-[#D4AF37]/50 bg-gradient-to-r from-[#D4AF37]/20 via-[#D4AF37]/5 to-transparent animate-exclusive-flicker text-[#D4AF37]"
-                      : (activePage === item.id ? "opacity-100 text-[#D4AF37]" : "opacity-80 hover:opacity-100")
+                      ? "px-5 py-2.5 rounded-sm border border-[#c9a259]/60 bg-gradient-to-r from-[#c9a259]/22 via-[#c9a259]/8 to-transparent animate-exclusive-flicker text-[#e5ca8b]"
+                      : (activePage === item.id ? "opacity-100 text-[#e5ca8b]" : "opacity-80 hover:opacity-100 hover:text-[#e5ca8b]")
                   )}
                 >
                   {item.id === 'collections' && (
                     <span className="relative flex h-2 w-2 mr-1">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4AF37]"></span>
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c9a259] opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e5ca8b]"></span>
                     </span>
                   )}
                   {item.name}
-                  {item.subs && <ChevronDown className="w-3 h-3 opacity-40 group-hover/nav:rotate-180 transition-transform" />}
+                  {item.subs && <ChevronDown className="w-3 h-3 opacity-60 text-[#c9a259] group-hover/nav:rotate-180 transition-transform" />}
                 </button>
 
                 {item.subs && (
@@ -394,7 +397,7 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
-                        className="absolute top-full left-0 mt-4 bg-black/95 backdrop-blur-2xl border border-white/10 p-6 min-w-[240px] shadow-2xl"
+                        className="absolute top-full left-0 mt-4 antique-surface backdrop-blur-2xl border border-[#c9a259]/35 p-6 min-w-[260px] shadow-[0_24px_60px_rgba(0,0,0,0.8)]"
                       >
                         <div className="flex flex-col gap-4">
                           <button 
@@ -404,8 +407,8 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
                               setHoveredCategory(null);
                             }}
                             className={cn(
-                              "text-left hover:text-[#D4AF37] transition-colors",
-                              !activeSubcategory && activePage === item.id && "text-[#D4AF37]"
+                              "text-left hover:text-[#e5ca8b] transition-colors cursor-pointer pb-2 border-b border-[#c9a259]/20",
+                              !activeSubcategory && activePage === item.id && "text-[#e5ca8b]"
                             )}
                           >
                             All {item.name}
@@ -457,7 +460,7 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
             <h1 
               onClick={() => onPageChange('home')} 
               className={cn(
-                "brand-text text-[10px] sm:text-lg md:text-2xl font-light font-bodoni uppercase tracking-[0.2em] md:tracking-[0.4em] cursor-pointer whitespace-nowrap"
+                "brand-text text-[11px] sm:text-lg md:text-2xl font-normal font-antique uppercase tracking-[0.26em] md:tracking-[0.44em] cursor-pointer whitespace-nowrap antique-gold-gradient"
               )}
             >
               PAKIZAAH
@@ -518,13 +521,13 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
-            className="fixed inset-0 z-[110] bg-black p-12 flex flex-col justify-center items-center text-center"
+            className="fixed inset-0 z-[110] bg-[#120e09]/98 backdrop-blur-2xl p-12 flex flex-col justify-center items-center text-center border-8 border-[#c9a259]/15"
           >
-            <button onClick={() => setIsMenuOpen(false)} className="absolute top-12 right-12 p-4">
-              <X className="w-12 h-12 opacity-20 hover:opacity-100 transition-opacity" />
+            <button onClick={() => setIsMenuOpen(false)} className="absolute top-12 right-12 p-4 text-[#e5ca8b] opacity-60 hover:opacity-100 transition-opacity cursor-pointer">
+              <X className="w-10 h-10" />
             </button>
             
-            <div className="space-y-12">
+            <div className="space-y-10">
               {menuItems.map((item, i) => (
                 <motion.button
                   key={item.name}
@@ -532,10 +535,10 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: i * 0.1, duration: 0.8 }}
                   className={cn(
-                    "block text-left text-5xl md:text-8xl font-bodoni font-light hover:italic transition-all duration-500 uppercase tracking-tighter flex items-center justify-center gap-4",
+                    "block text-left text-4xl sm:text-5xl md:text-8xl font-antique font-normal hover:italic transition-all duration-500 uppercase tracking-[0.12em] flex items-center justify-center gap-4 cursor-pointer mx-auto",
                     item.id === 'collections'
-                      ? "px-8 md:px-12 py-4 md:py-6 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 animate-exclusive-flicker text-[#D4AF37]"
-                      : "text-white"
+                      ? "px-8 md:px-12 py-4 md:py-6 rounded-full border border-[#c9a259]/60 bg-[#c9a259]/12 animate-exclusive-flicker text-[#e5ca8b]"
+                      : "text-[#f2e6cf] hover:text-[#e5ca8b]"
                   )}
                   onClick={() => {
                     onPageChange(item.id);
@@ -545,8 +548,8 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
                 >
                   {item.id === 'collections' && (
                     <span className="relative flex h-4 w-4 md:h-6 md:w-6">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-4 w-4 md:h-6 md:w-6 bg-[#D4AF37]"></span>
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c9a259] opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-4 w-4 md:h-6 md:w-6 bg-[#e5ca8b]"></span>
                     </span>
                   )}
                   {item.name}
@@ -554,13 +557,13 @@ const Navigation = ({ onOpenCart, cartCount, logoUrl, onLogin, onLogout, isAdmin
               ))}
             </div>
             
-            <div className="absolute bottom-12 flex flex-col items-center gap-6 opacity-60 text-[12px] tracking-[0.5em] uppercase font-bold">
-              <div className="flex gap-12">
+            <div className="absolute bottom-12 flex flex-col items-center gap-5 text-[#cbbba0] opacity-70 text-[11px] tracking-[0.45em] uppercase font-semibold">
+              <div className="flex gap-10">
                 <span>Instagram</span>
                 <span>Pinterest</span>
                 <span>WhatsApp</span>
               </div>
-              <p>© 2024 Pakizaah International</p>
+              <p className="text-[#c9a259]/75">© 2024 Pakizaah International</p>
             </div>
           </motion.div>
         )}
@@ -577,32 +580,32 @@ const CartSidebar = ({ cart, onRemove, onClose, isOpen, onImageClick, onBookCall
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-[500] bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[500] bg-[#0c0906]/75 backdrop-blur-sm"
           />
           <motion.div
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 200 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-[100vw] sm:max-w-lg z-[510] bg-[#0a0a0a] border-l border-white/10 p-6 md:p-12 flex flex-col shadow-3xl"
+            className="fixed right-0 top-0 bottom-0 w-full max-w-[100vw] sm:max-w-lg z-[510] antique-surface border-l border-[#c9a259]/35 p-6 md:p-12 flex flex-col shadow-3xl"
           >
-            <div className="flex justify-between items-center mb-16">
-              <h3 className="text-2xl md:text-3xl font-bodoni italic font-light tracking-widest text-[#D4AF37]">My Selection</h3>
-              <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full"><X className="w-8 h-8 opacity-40 hover:opacity-100" /></button>
+            <div className="flex justify-between items-center mb-12 pb-5 border-b border-[#c9a259]/20">
+              <h3 className="text-2xl md:text-3xl font-bodoni italic font-light tracking-widest antique-gold-gradient">My Selection</h3>
+              <button onClick={onClose} className="p-2 hover:bg-[#c9a259]/10 rounded-full text-[#cbbba0] hover:text-[#f2e6cf] cursor-pointer"><X className="w-7 h-7" /></button>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-6 md:space-y-12 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto space-y-6 md:space-y-10 custom-scrollbar">
               {cart.length === 0 ? (
-                <div className="h-full flex items-center justify-center italic opacity-20 font-serif text-lg md:text-xl mt-[-100px]">
+                <div className="h-full flex items-center justify-center italic text-[#cbbba0]/45 font-serif text-lg md:text-2xl mt-[-80px]">
                   Your curation is empty.
                 </div>
               ) : (
                 cart.map((item: any, i: number) => (
-                  <motion.div key={`${item.id}-${i}`} className="flex gap-4 md:gap-8 group">
-                    <div className="w-20 h-28 md:w-24 md:h-32 flex-shrink-0 bg-white/5 overflow-hidden border border-white/5">
+                  <motion.div key={`${item.id}-${i}`} className="flex gap-4 md:gap-8 group p-3 border border-[#c9a259]/15 bg-[#14100b]/55">
+                    <div className="w-20 h-28 md:w-24 md:h-32 flex-shrink-0 bg-[#1b150e] overflow-hidden border border-[#c9a259]/30">
                       <motion.img 
                         whileHover={{ scale: 1.1 }}
                         onClick={() => onImageClick(item.image)}
                         src={sanitizeMediaUrl(item.image)} 
-                        className="w-full h-full object-cover cursor-pointer brightness-100 grayscale hover:grayscale-0 transition-all duration-700" 
+                        className="w-full h-full object-cover cursor-pointer brightness-100 transition-all duration-700" 
                         alt={item.name} 
                         referrerPolicy="no-referrer"
                       />
@@ -611,14 +614,14 @@ const CartSidebar = ({ cart, onRemove, onClose, isOpen, onImageClick, onBookCall
                        <div className="flex justify-between items-start">
                          <div className="space-y-1">
                            {item.code && (
-                             <span className="inline-block bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40 text-[8px] font-mono font-bold tracking-wider px-2 py-0.5 rounded uppercase mb-0.5">
+                             <span className="inline-block bg-[#c9a259]/15 text-[#e5ca8b] border border-[#c9a259]/45 text-[8px] font-mono font-bold tracking-wider px-2 py-0.5 rounded uppercase mb-0.5">
                                CODE: {item.code}
                              </span>
                            )}
-                           <h4 className="text-[10px] md:text-xs tracking-[0.3em] md:tracking-[0.4em] uppercase font-light text-white leading-relaxed">{item.name}</h4>
-                           <p className="text-[9px] md:text-[10px] italic font-serif opacity-40">Heritage Collection</p>
+                           <h4 className="text-[10px] md:text-xs tracking-[0.28em] uppercase font-light text-[#f2e6cf] leading-relaxed">{item.name}</h4>
+                           <p className="text-[10px] md:text-xs italic font-serif text-[#cbbba0]/65">Heritage Collection</p>
                          </div>
-                         <button onClick={() => onRemove(i)} className="opacity-20 group-hover:opacity-100 transition-opacity p-2">
+                         <button onClick={() => onRemove(i)} className="opacity-40 group-hover:opacity-100 text-[#e5ca8b] transition-opacity p-2 cursor-pointer">
                            <X className="w-4 h-4" />
                          </button>
                        </div>
@@ -629,11 +632,11 @@ const CartSidebar = ({ cart, onRemove, onClose, isOpen, onImageClick, onBookCall
             </div>
 
             {cart.length > 0 && (
-              <div className="border-t border-white/10 pt-8 md:pt-12 mt-8 md:mt-12 space-y-6 md:space-y-8">
+              <div className="border-t border-[#c9a259]/25 pt-8 md:pt-10 mt-8 md:mt-10 space-y-6">
                 <div className="flex flex-col gap-3">
                   <button 
                     onClick={onBookCall}
-                    className="w-full bg-white text-black py-4 md:py-5 text-[11px] md:text-[13px] tracking-[0.4em] uppercase font-bold hover:bg-[#D4AF37] transition-all shadow-2xl cursor-pointer"
+                    className="w-full antique-btn-primary py-4 md:py-5 text-[11px] md:text-[13px] tracking-[0.4em] uppercase font-bold transition-all shadow-2xl cursor-pointer"
                   >
                     Book a Video Call
                   </button>
@@ -699,7 +702,7 @@ const ProductDetailModal = ({
           animate={{ opacity: 1 }} 
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-black/98 backdrop-blur-3xl"
+          className="absolute inset-0 bg-[#0d0a07]/96 backdrop-blur-3xl"
         />
         
         <motion.div 
@@ -707,43 +710,43 @@ const ProductDetailModal = ({
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 50, opacity: 0, scale: 0.95 }}
           className={cn(
-            "relative bg-[#101010] border border-white/10 w-full overflow-hidden flex flex-col md:flex-row shadow-3xl transition-all duration-700",
-            isFullScreen ? "max-w-full h-full rounded-none" : "max-w-[95vw] md:max-w-screen-2xl max-h-[95vh] rounded-lg"
+            "relative antique-surface border border-[#c9a259]/35 w-full overflow-hidden flex flex-col md:flex-row shadow-3xl transition-all duration-700",
+            isFullScreen ? "max-w-full h-full rounded-none" : "max-w-[95vw] md:max-w-screen-2xl max-h-[95vh]"
           )}
         >
           <div className="absolute top-8 right-8 z-[200] flex gap-4">
             <button 
               onClick={() => setIsFullScreen(!isFullScreen)}
-              className="p-3 bg-black/50 hover:bg-black rounded-full transition-all border border-white/20 group backdrop-blur-sm"
+              className="p-3 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] rounded-full transition-all border border-[#c9a259]/40 group backdrop-blur-sm cursor-pointer"
               title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
             >
-              {isFullScreen ? <Minimize2 className="w-8 h-8 text-white" /> : <Maximize2 className="w-8 h-8 text-white" />}
+              {isFullScreen ? <Minimize2 className="w-6 h-6" /> : <Maximize2 className="w-6 h-6" />}
             </button>
             <button 
               onClick={onClose}
-              className="p-3 bg-black/50 hover:bg-black rounded-full transition-all border border-white/20 group backdrop-blur-sm"
+              className="p-3 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] rounded-full transition-all border border-[#c9a259]/40 group backdrop-blur-sm cursor-pointer"
             >
-              <X className="w-8 h-8 text-white group-hover:scale-110 transition-transform" />
+              <X className="w-6 h-6 group-hover:scale-110 transition-transform" />
             </button>
           </div>
 
           {/* Left: Interactive Image */}
           <div className={cn(
-            "relative bg-[#080808] flex items-center justify-center overflow-hidden transition-all duration-700",
-            isFullScreen ? "w-full h-full" : "w-full md:w-[65%] h-[50vh] md:h-auto border-r border-white/5"
+            "relative bg-[#110d09] flex items-center justify-center overflow-hidden transition-all duration-700",
+            isFullScreen ? "w-full h-full" : "w-full md:w-[65%] h-[50vh] md:h-auto border-r border-[#c9a259]/20"
           )}>
             <div className="absolute top-8 left-8 z-[110] flex gap-4">
               <button 
                 onClick={() => setScale(prev => Math.min(prev + 0.5, 5))}
-                className="p-4 bg-black/60 hover:bg-black rounded-full text-white transition-all border border-white/20 shadow-xl"
+                className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
               >
-                <Plus className="w-6 h-6" />
+                <Plus className="w-5 h-5" />
               </button>
               <button 
                 onClick={() => setScale(prev => Math.max(prev - 0.5, 0.5))}
-                className="p-4 bg-black/60 hover:bg-black rounded-full text-white transition-all border border-white/20 shadow-xl"
+                className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
               >
-                <Minus className="w-6 h-6" />
+                <Minus className="w-5 h-5" />
               </button>
             </div>
             
@@ -778,8 +781,8 @@ const ProductDetailModal = ({
                     className={cn(
                       "relative w-12 h-16 rounded overflow-hidden border-2 transition-all duration-300",
                       currentImageIndex === idx 
-                        ? "border-[#D4AF37] scale-105 shadow-[0_0_12px_rgba(212,175,55,0.4)]" 
-                        : "border-white/10 opacity-60 hover:opacity-100"
+                        ? "border-[#e5ca8b] scale-105 shadow-[0_0_12px_rgba(201,162,89,0.45)]" 
+                        : "border-[#c9a259]/20 opacity-60 hover:opacity-100"
                     )}
                   >
                     <img 
@@ -788,7 +791,7 @@ const ProductDetailModal = ({
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
                     />
-                    <div className="absolute bottom-0 inset-x-0 bg-black/60 text-[7px] text-white/90 text-center font-bold tracking-widest py-0.5 uppercase">
+                    <div className="absolute bottom-0 inset-x-0 bg-[#14100b]/75 text-[7px] text-[#f2e6cf]/90 text-center font-bold tracking-widest py-0.5 uppercase">
                       {"Pose " + (idx + 1)}
                     </div>
                   </button>
@@ -797,8 +800,8 @@ const ProductDetailModal = ({
             )}
 
             {product.soldOut && (
-              <div className="absolute inset-0 z-[120] flex items-center justify-center bg-black/25 backdrop-blur-[0.5px] pointer-events-none select-none overflow-hidden">
-                <div className="w-[141%] bg-[#D4AF37] text-black font-black text-sm md:text-lg tracking-[0.4em] uppercase py-4 text-center rotate-[-45deg] shadow-[0_4px_15px_rgba(0,0,0,0.6)] border-y-2 border-black/15">
+              <div className="absolute inset-0 z-[120] flex items-center justify-center bg-[#0d0a07]/30 backdrop-blur-[0.5px] pointer-events-none select-none overflow-hidden">
+                <div className="w-[141%] bg-gradient-to-r from-[#8b6a30] via-[#e5ca8b] to-[#8b6a30] text-[#14100b] font-black text-sm md:text-lg tracking-[0.4em] uppercase py-4 text-center rotate-[-45deg] shadow-[0_4px_15px_rgba(0,0,0,0.65)] border-y-2 border-[#14100b]/25">
                   SOLD OUT
                 </div>
               </div>
@@ -807,43 +810,43 @@ const ProductDetailModal = ({
 
           {/* Right: Details */}
           {!isFullScreen && (
-            <div className="flex-1 p-6 md:p-24 flex flex-col justify-center gap-6 md:gap-12 overflow-y-auto custom-scrollbar bg-[#101010]">
+            <div className="flex-1 p-6 md:p-20 flex flex-col justify-center gap-6 md:gap-10 overflow-y-auto custom-scrollbar bg-[#17120c]">
             <div className="space-y-3 md:space-y-4">
               <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-[10px] md:text-[13px] tracking-[0.5em] uppercase opacity-80 font-bold">{product.subcategory || product.category || 'Pure Artisanry'}</p>
+                <p className="text-[10px] md:text-[12px] tracking-[0.45em] uppercase text-[#e5ca8b] font-bold">{product.subcategory || product.category || 'Pure Artisanry'}</p>
                 {product.code && (
-                  <span className="bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] font-mono text-[9px] md:text-[11px] tracking-widest px-2.5 py-0.5 rounded font-bold uppercase shadow-sm">
+                  <span className="bg-[#c9a259]/15 border border-[#c9a259]/45 text-[#e5ca8b] font-mono text-[9px] md:text-[11px] tracking-widest px-2.5 py-0.5 rounded font-bold uppercase shadow-sm">
                     CODE: {product.code}
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-4 flex-wrap">
-                <h3 className="text-2xl sm:text-3xl md:text-6xl font-bodoni font-light tracking-tight uppercase leading-tight italic">{product.name}</h3>
+                <h3 className="text-2xl sm:text-3xl md:text-5xl font-bodoni font-light tracking-tight uppercase leading-tight italic text-[#f2e6cf]">{product.name}</h3>
                 {product.soldOut && (
-                  <span className="bg-[#D4AF37] text-black font-black text-xs md:text-sm tracking-widest px-3 py-1 uppercase rounded shadow">
+                  <span className="bg-[#c9a259] text-[#14100b] font-black text-xs md:text-sm tracking-widest px-3 py-1 uppercase rounded shadow">
                     SOLD OUT
                   </span>
                 )}
               </div>
               
               {(product.wasPrice || product.salePrice) && (
-                <div className="flex flex-wrap items-center gap-4 mt-2 border-l-2 border-[#D4AF37] pl-4 py-1">
+                <div className="flex flex-wrap items-center gap-4 mt-2 border-l-2 border-[#c9a259] pl-4 py-1">
                   {product.wasPrice && (
                     <div className="flex flex-col">
-                      <span className="text-[9px] uppercase tracking-widest text-white/40">Original Price</span>
-                      <span className="relative inline-block text-sm md:text-base text-white/45 font-medium tracking-wider px-1">
+                      <span className="text-[9px] uppercase tracking-widest text-[#cbbba0]/60">Original Price</span>
+                      <span className="relative inline-block text-sm md:text-base text-[#cbbba0]/65 font-medium tracking-wider px-1">
                         {product.wasPrice}
-                        <span className="absolute left-[-5%] right-[-5%] top-[50%] h-[1.5px] bg-[#D4AF37]/80 -rotate-[12deg] transform origin-center pointer-events-none" />
+                        <span className="absolute left-[-5%] right-[-5%] top-[50%] h-[1.5px] bg-[#c9a259]/80 -rotate-[12deg] transform origin-center pointer-events-none" />
                       </span>
                     </div>
                   )}
                   {product.wasPrice && product.salePrice && (
-                    <span className="text-white/20 text-xs font-light px-1">|</span>
+                    <span className="text-[#c9a259]/30 text-xs font-light px-1">|</span>
                   )}
                   {product.salePrice && (
                     <div className="flex flex-col">
-                      <span className="text-[9px] uppercase tracking-[0.15em] text-[#D4AF37] font-bold">Exclusive Sale Price</span>
-                      <span className="text-lg md:text-2xl text-[#D4AF37] font-bold tracking-widest">{product.salePrice}</span>
+                      <span className="text-[9px] uppercase tracking-[0.15em] text-[#e5ca8b] font-bold">Exclusive Sale Price</span>
+                      <span className="text-lg md:text-2xl antique-gold-gradient font-bold tracking-widest">{product.salePrice}</span>
                     </div>
                   )}
                 </div>
@@ -851,24 +854,24 @@ const ProductDetailModal = ({
             </div>
             
             <div className="space-y-4 md:space-y-6">
-              <p className="text-[11px] md:text-[13px] tracking-[0.3em] uppercase leading-relaxed opacity-60 max-w-md">
+              <p className="text-[11px] md:text-[13px] tracking-[0.26em] uppercase leading-relaxed text-[#cbbba0] max-w-md">
                 {product.desc}
               </p>
-              <div className="h-[1px] w-12 md:w-20 bg-[#D4AF37]" />
+              <div className="h-[1px] w-16 md:w-24 bg-gradient-to-r from-[#c9a259] to-transparent" />
             </div>
 
             <div className="flex flex-col gap-3 md:gap-4 pt-2 md:pt-4">
               {!product.soldOut ? (
                 <button 
                   onClick={() => { onAddToCart(product); onClose(); }}
-                  className="w-full bg-white text-black py-4 md:py-6 text-[10px] md:text-[13px] tracking-[0.5em] uppercase font-bold hover:bg-[#D4AF37] hover:text-black transition-all duration-500 shadow-2xl"
+                  className="w-full antique-btn-primary py-4 md:py-6 text-[10px] md:text-[13px] tracking-[0.5em] uppercase font-bold transition-all duration-500 shadow-2xl cursor-pointer"
                 >
                   Add to Acquisition
                 </button>
               ) : (
                 <button 
                   disabled
-                  className="w-full bg-zinc-800 text-zinc-500 py-4 md:py-6 text-[10px] md:text-[13px] tracking-[0.5em] uppercase font-bold cursor-not-allowed border border-white/5"
+                  className="w-full bg-[#241c13] text-[#cbbba0]/45 py-4 md:py-6 text-[10px] md:text-[13px] tracking-[0.5em] uppercase font-bold cursor-not-allowed border border-[#c9a259]/15"
                 >
                   SOLD OUT
                 </button>
@@ -898,11 +901,11 @@ const ProductDetailModal = ({
                   className={cn(
                     "w-full py-4 md:py-5 text-[10px] md:text-[11px] tracking-[0.3em] uppercase font-bold transition-all duration-500 border flex items-center justify-center gap-2 mt-2",
                     product.soldOut 
-                      ? "border-[#D4AF37] text-[#D4AF37] bg-[#D4AF37]/10 hover:bg-transparent"
-                      : "border-white/20 text-white/80 hover:border-[#D4AF37] hover:text-[#D4AF37] hover:bg-[#D4AF37]/5"
+                      ? "border-[#e5ca8b] text-[#e5ca8b] bg-[#c9a259]/12 hover:bg-transparent"
+                      : "border-[#c9a259]/25 text-[#d5c5ab] hover:border-[#e5ca8b] hover:text-[#e5ca8b] hover:bg-[#c9a259]/8"
                   )}
                 >
-                  <span className={cn("w-2 h-2 rounded-full", product.soldOut ? "bg-[#D4AF37] animate-pulse" : "bg-white/40")} />
+                  <span className={cn("w-2 h-2 rounded-full", product.soldOut ? "bg-[#e5ca8b] animate-pulse" : "bg-[#cbbba0]/40")} />
                   {product.soldOut ? "Mark as Available" : "Mark as Sold"}
                 </button>
               )}
@@ -986,11 +989,11 @@ const AdminPanel = ({
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/90 backdrop-blur-xl"
+            className="absolute inset-0 bg-[#0d0a07]/92 backdrop-blur-xl"
           />
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-            className="relative bg-[#151515] border border-white/10 p-6 md:p-16 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg shadow-2xl custom-scrollbar"
+            className="relative antique-surface border border-[#c9a259]/35 p-6 md:p-16 w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl custom-scrollbar"
           >
             <button onClick={onClose} className="absolute top-6 md:top-8 right-6 md:right-8 text-white/40 hover:text-white">
               <X className="w-6 h-6 md:w-8 md:h-8" />
@@ -1304,27 +1307,27 @@ const ImageLightbox = ({ src, isOpen, onClose }: { src: string, isOpen: boolean,
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[1500] flex items-center justify-center bg-black/98 backdrop-blur-2xl"
+        className="fixed inset-0 z-[1500] flex items-center justify-center bg-[#0d0a07]/96 backdrop-blur-2xl"
         onClick={onClose}
       >
         <div className="absolute top-8 right-8 flex items-center gap-6 z-[1600]">
           <button 
             onClick={(e) => { e.stopPropagation(); setScale(prev => Math.min(prev + 0.5, 5)); }} 
-            className="p-4 bg-white/5 hover:bg-white/10 rounded-full text-white transition-all hover:scale-110 active:scale-95 flex items-center justify-center border border-white/10 backdrop-blur-md shadow-2xl"
+            className="p-4 bg-[#1b150e]/85 hover:bg-[#c9a259]/20 rounded-full text-[#f2e6cf] transition-all hover:scale-110 active:scale-95 flex items-center justify-center border border-[#c9a259]/30 backdrop-blur-md shadow-2xl"
             title="Zoom In"
           >
             <Plus className="w-8 h-8" />
           </button>
           <button 
             onClick={(e) => { e.stopPropagation(); setScale(prev => Math.max(prev - 0.5, 0.25)); }} 
-            className="p-4 bg-white/5 hover:bg-white/10 rounded-full text-white transition-all hover:scale-110 active:scale-95 flex items-center justify-center border border-white/10 backdrop-blur-md shadow-2xl"
+            className="p-4 bg-[#1b150e]/85 hover:bg-[#c9a259]/20 rounded-full text-[#f2e6cf] transition-all hover:scale-110 active:scale-95 flex items-center justify-center border border-[#c9a259]/30 backdrop-blur-md shadow-2xl"
             title="Zoom Out"
           >
             <Minus className="w-8 h-8" />
           </button>
           <button 
             onClick={onClose}
-            className="p-4 bg-white/5 hover:bg-red-500/20 rounded-full text-white transition-all hover:scale-110 border border-white/10 backdrop-blur-md ml-4 shadow-2xl"
+            className="p-4 bg-[#1b150e]/85 hover:bg-red-500/20 rounded-full text-[#f2e6cf] transition-all hover:scale-110 border border-[#c9a259]/30 backdrop-blur-md ml-4 shadow-2xl"
           >
             <X className="w-8 h-8" />
           </button>
@@ -1766,7 +1769,16 @@ const HeroSlideshow = ({ slides, isAdmin, onUpdateSlide, onImageClick }: { slide
             />
           </motion.div>
       </AnimatePresence>
-      <div className="absolute inset-0 bg-transparent pointer-events-none" />
+      {/* Warm Antique Candlelit Vignette & Bottom Seam */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 85% at 50% 45%, rgba(20, 16, 11, 0) 55%, rgba(20, 16, 11, 0.58) 100%)',
+        }}
+      />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#14100b] via-[#14100b]/50 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-6 md:inset-x-10 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#c9a259]/45 to-transparent pointer-events-none" />
       
       {/* Progress Indicators & Admin Controls */}
       <div className="absolute bottom-12 left-12 right-12 flex justify-between items-end z-20">
@@ -1776,8 +1788,8 @@ const HeroSlideshow = ({ slides, isAdmin, onUpdateSlide, onImageClick }: { slide
               key={idx}
               onClick={() => setCurrent(idx)}
               className={cn(
-                "h-[1px] transition-all duration-700",
-                idx === current ? "w-12 bg-white" : "w-4 bg-white/20"
+                "h-[2px] transition-all duration-700 cursor-pointer",
+                idx === current ? "w-14 bg-[#e5ca8b] shadow-[0_0_10px_rgba(201,162,89,0.7)]" : "w-5 bg-[#f2e6cf]/25 hover:bg-[#c9a259]/60"
               )}
             />
           ))}
@@ -1786,7 +1798,7 @@ const HeroSlideshow = ({ slides, isAdmin, onUpdateSlide, onImageClick }: { slide
         {isAdmin && (
           <button 
             onClick={() => onUpdateSlide(current, slides[current])}
-            className="bg-white/10 backdrop-blur-md border border-white/20 px-6 py-3 rounded-full flex items-center gap-3 hover:bg-white hover:text-black transition-all group"
+            className="bg-[#14100b]/75 backdrop-blur-md border border-[#c9a259]/45 px-6 py-3 rounded-full flex items-center gap-3 text-[#f2e6cf] hover:bg-[#c9a259] hover:text-[#14100b] transition-all group cursor-pointer"
           >
             <Settings className="w-4 h-4 group-hover:rotate-90 transition-transform duration-500" />
             <span className="text-[10px] tracking-[0.3em] font-bold uppercase">Edit Slideshow</span>
@@ -1852,13 +1864,13 @@ const VideoCallModal = ({ onCancel, cart }: { onCancel: () => void, cart?: any[]
       <motion.div 
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         onClick={onCancel}
-        className="absolute inset-0 bg-black/90 backdrop-blur-xl"
+        className="absolute inset-0 bg-[#0d0a07]/92 backdrop-blur-xl"
       />
       <motion.div
         initial={{ scale: 0.95, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.95, opacity: 0, y: 20 }}
-        className="relative bg-[#151515] border border-white/10 p-6 sm:p-10 md:p-14 w-full max-w-2xl max-h-[92vh] overflow-y-auto custom-scrollbar rounded-lg shadow-2xl"
+        className="relative antique-surface border border-[#c9a259]/35 p-6 sm:p-10 md:p-14 w-full max-w-2xl max-h-[92vh] overflow-y-auto custom-scrollbar shadow-2xl"
       >
         <button onClick={onCancel} className="absolute top-6 right-6 opacity-40 hover:opacity-100 transition-opacity cursor-pointer">
           <X className="w-7 h-7" />
@@ -1867,43 +1879,43 @@ const VideoCallModal = ({ onCancel, cart }: { onCancel: () => void, cart?: any[]
         {isSubmitted ? (
           <div className="space-y-8 py-4">
             <div className="text-center space-y-4">
-              <div className="w-20 h-20 bg-[#D4AF37]/20 rounded-full flex items-center justify-center mx-auto">
-                <Mail className="w-9 h-9 text-[#D4AF37]" />
+              <div className="w-20 h-20 bg-[#c9a259]/15 border border-[#c9a259]/40 rounded-full flex items-center justify-center mx-auto">
+                <Mail className="w-9 h-9 text-[#e5ca8b]" />
               </div>
-              <h3 className="text-3xl sm:text-4xl font-bodoni italic tracking-widest text-[#D4AF37]">Request Received</h3>
-              <p className="text-base sm:text-lg serif italic opacity-80 leading-relaxed px-2">
+              <h3 className="text-3xl sm:text-4xl font-bodoni italic tracking-widest antique-gold-gradient">Request Received</h3>
+              <p className="text-base sm:text-lg serif italic text-[#d5c5ab] leading-relaxed px-2">
                 Thank you for the response — you are truly a precious customer for us. We will contact you soon.
               </p>
             </div>
 
             {/* Shopping Policies Message for Customer */}
-            <div className="border border-[#D4AF37]/30 bg-black/40 p-5 sm:p-6 space-y-4 text-left">
-              <div className="text-center space-y-1 border-b border-white/10 pb-3">
-                <p className="text-[10px] tracking-[0.35em] uppercase text-[#D4AF37] font-bold">
+            <div className="border border-[#c9a259]/35 bg-[#120e09]/80 p-5 sm:p-6 space-y-4 text-left">
+              <div className="text-center space-y-1 border-b border-[#c9a259]/20 pb-3">
+                <p className="text-[10px] tracking-[0.35em] uppercase text-[#e5ca8b] font-bold">
                   PAKIZAAH — Shopping Policies | Terms &amp; Conditions
                 </p>
-                <p className="font-serif italic text-sm text-[#fdfcf9]">Thank you for choosing PAKIZAAH! ❤️</p>
+                <p className="font-serif italic text-sm text-[#f2e6cf]">Thank you for choosing PAKIZAAH! ❤️</p>
               </div>
 
-              <div className="max-h-56 overflow-y-auto custom-scrollbar space-y-2.5 pr-1 text-xs text-white/80">
+              <div className="max-h-56 overflow-y-auto custom-scrollbar space-y-2.5 pr-1 text-xs text-[#d5c5ab]">
                 {PAKIZAAH_POLICIES.map((p) => (
-                  <div key={p.number} className="p-2.5 bg-white/[0.02] border border-white/10 space-y-0.5">
-                    <p className="text-[10px] tracking-[0.18em] uppercase font-bold text-[#D4AF37]">
+                  <div key={p.number} className="p-2.5 bg-[#1b150e]/75 border border-[#c9a259]/20 space-y-0.5">
+                    <p className="text-[10px] tracking-[0.18em] uppercase font-bold text-[#e5ca8b]">
                       {p.number}. {p.title}
                     </p>
-                    <p className="text-white/75 leading-relaxed">{p.description}</p>
+                    <p className="text-[#d5c5ab] leading-relaxed">{p.description}</p>
                     {p.emphasis && (
-                      <p className="text-[10px] font-bold text-[#D4AF37] pt-0.5">{p.emphasis}</p>
+                      <p className="text-[10px] font-bold text-[#e5ca8b] pt-0.5">{p.emphasis}</p>
                     )}
                     {p.phoneHighlight && (
-                      <p className="text-xs font-bold text-[#25D366] pt-0.5">{p.phoneHighlight}</p>
+                      <p className="text-xs font-bold text-[#5ce18c] pt-0.5">{p.phoneHighlight}</p>
                     )}
                   </div>
                 ))}
-                <div className="pt-2 text-center space-y-1 text-white/70">
-                  <p className="font-semibold text-white">Let&apos;s make every shopping experience a gratifying one!</p>
+                <div className="pt-2 text-center space-y-1 text-[#cbbba0]">
+                  <p className="font-semibold text-[#f2e6cf]">Let&apos;s make every shopping experience a gratifying one!</p>
                   <p>Thank you for your time, trust and continued support. ❤️</p>
-                  <p className="text-[#D4AF37] font-bold tracking-[0.2em]">WITH LOVE, TEAM PAKIZAAH</p>
+                  <p className="text-[#e5ca8b] font-bold tracking-[0.2em]">WITH LOVE, TEAM PAKIZAAH</p>
                   <p className="font-serif italic">Discover Yourself in PAKIZAAH.</p>
                 </div>
               </div>
@@ -1921,7 +1933,7 @@ const VideoCallModal = ({ onCancel, cart }: { onCancel: () => void, cart?: any[]
             <div className="text-center">
               <button 
                 onClick={onCancel}
-                className="px-12 py-4 bg-white text-black text-[10px] tracking-[0.4em] uppercase font-bold hover:bg-[#D4AF37] transition-all cursor-pointer"
+                className="px-12 py-4 antique-btn-primary text-[10px] tracking-[0.4em] uppercase font-bold transition-all cursor-pointer"
               >
                 Great
               </button>
@@ -1930,76 +1942,76 @@ const VideoCallModal = ({ onCancel, cart }: { onCancel: () => void, cart?: any[]
         ) : (
           <div className="space-y-8">
             <div>
-              <h3 className="text-4xl sm:text-5xl font-bodoni italic tracking-widest">Bespoke Fitting</h3>
-              <p className="text-[10px] tracking-[0.6em] uppercase opacity-40 mt-3">Book Your Private Video Call</p>
+              <h3 className="text-4xl sm:text-5xl font-bodoni italic tracking-widest text-[#f2e6cf]">Bespoke Fitting</h3>
+              <p className="text-[10px] tracking-[0.6em] uppercase text-[#e5ca8b]/75 mt-3">Book Your Private Video Call</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] tracking-[0.3em] uppercase opacity-40">Your Name</label>
+                <label className="text-[10px] tracking-[0.3em] uppercase text-[#cbbba0]/80">Your Name</label>
                 <input 
                   required
                   type="text" 
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full bg-white/5 border border-white/10 p-4 text-sm outline-none focus:border-[#D4AF37] transition-all" 
+                  className="w-full bg-[#14100b]/80 border border-[#c9a259]/25 p-4 text-sm text-[#f2e6cf] outline-none focus:border-[#e5ca8b] transition-all" 
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] tracking-[0.3em] uppercase opacity-40">Country</label>
+                  <label className="text-[10px] tracking-[0.3em] uppercase text-[#cbbba0]/80">Country</label>
                   <input 
                     required
                     type="text" 
                     value={formData.country}
                     onChange={(e) => setFormData({...formData, country: e.target.value})}
-                    className="w-full bg-white/5 border border-white/10 p-4 text-sm outline-none focus:border-[#D4AF37] transition-all" 
+                    className="w-full bg-[#14100b]/80 border border-[#c9a259]/25 p-4 text-sm text-[#f2e6cf] outline-none focus:border-[#e5ca8b] transition-all" 
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] tracking-[0.3em] uppercase opacity-40">WhatsApp Number</label>
+                  <label className="text-[10px] tracking-[0.3em] uppercase text-[#cbbba0]/80">WhatsApp Number</label>
                   <input 
                     required
                     type="tel" 
                     value={formData.whatsapp}
                     onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
-                    className="w-full bg-white/5 border border-white/10 p-4 text-sm outline-none focus:border-[#D4AF37] transition-all" 
+                    className="w-full bg-[#14100b]/80 border border-[#c9a259]/25 p-4 text-sm text-[#f2e6cf] outline-none focus:border-[#e5ca8b] transition-all" 
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] tracking-[0.3em] uppercase opacity-40">Interested In</label>
+                <label className="text-[10px] tracking-[0.3em] uppercase text-[#cbbba0]/80">Interested In</label>
                 <select 
                   required
                   value={formData.interest}
                   onChange={(e) => setFormData({...formData, interest: e.target.value})}
-                  className="w-full bg-white/5 border border-white/10 p-4 text-sm outline-none focus:border-[#D4AF37] transition-all appearance-none"
+                  className="w-full bg-[#14100b]/80 border border-[#c9a259]/25 p-4 text-sm text-[#f2e6cf] outline-none focus:border-[#e5ca8b] transition-all appearance-none"
                 >
-                  <option value="" className="bg-[#151515]">Select Interest</option>
-                  <option value="Bridal Wear" className="bg-[#151515]">Bridal Wear</option>
-                  <option value="Heritage Jewelry" className="bg-[#151515]">Heritage Jewelry</option>
-                  <option value="Premium Fabrics" className="bg-[#151515]">Premium Fabrics</option>
-                  <option value="Designer Suits" className="bg-[#151515]">Designer Suits</option>
-                  <option value="Other" className="bg-[#151515]">Other</option>
+                  <option value="" className="bg-[#1b150e]">Select Interest</option>
+                  <option value="Bridal Wear" className="bg-[#1b150e]">Bridal Wear</option>
+                  <option value="Heritage Jewelry" className="bg-[#1b150e]">Heritage Jewelry</option>
+                  <option value="Premium Fabrics" className="bg-[#1b150e]">Premium Fabrics</option>
+                  <option value="Designer Suits" className="bg-[#1b150e]">Designer Suits</option>
+                  <option value="Other" className="bg-[#1b150e]">Other</option>
                 </select>
               </div>
 
               {/* Concise Policies Notice */}
-              <div className="border border-[#D4AF37]/30 bg-[#D4AF37]/[0.05] p-4 space-y-2">
-                <p className="text-[10px] tracking-[0.28em] uppercase font-bold text-[#D4AF37]">
+              <div className="border border-[#c9a259]/35 bg-[#c9a259]/[0.07] p-4 space-y-2">
+                <p className="text-[10px] tracking-[0.28em] uppercase font-bold text-[#e5ca8b]">
                   Shopping Policies | Terms &amp; Conditions
                 </p>
-                <p className="text-xs text-white/75 leading-relaxed">
-                  All sales are final (no refunds/exchanges). Parcel-opening video is mandatory for postal claims (<strong className="text-[#D4AF37]">NO VIDEO = NO EXCHANGE / NO REPLACEMENT</strong>). Fixed prices, no holds, payment within 24 hrs, confirm via WhatsApp at <strong className="text-white">{PAKIZAAH_ORDER_WHATSAPP_DISPLAY}</strong>. Full policies message will be shared upon submission.
+                <p className="text-xs text-[#d5c5ab] leading-relaxed">
+                  All sales are final (no refunds/exchanges). Parcel-opening video is mandatory for postal claims (<strong className="text-[#e5ca8b]">NO VIDEO = NO EXCHANGE / NO REPLACEMENT</strong>). Fixed prices, no holds, payment within 24 hrs, confirm via WhatsApp at <strong className="text-[#f2e6cf]">{PAKIZAAH_ORDER_WHATSAPP_DISPLAY}</strong>. Full policies message will be shared upon submission.
                 </p>
               </div>
 
               <button 
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#fdfcf9] text-black py-5 text-[10px] tracking-[0.5em] uppercase font-bold hover:bg-[#D4AF37] transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full antique-btn-primary py-5 text-[10px] tracking-[0.5em] uppercase font-bold transition-all disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? 'Requesting...' : 'Request Video Consultation'}
               </button>
@@ -2021,35 +2033,35 @@ const LoginModal = ({ isOpen, onClose, onLogin }: { isOpen: boolean, onClose: ()
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#0a0a0a]/95 backdrop-blur-2xl"
+            className="absolute inset-0 bg-[#0d0a07]/95 backdrop-blur-2xl"
           />
           <motion.div 
             initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-            className="relative w-full max-w-md bg-white/5 border border-white/10 p-12 text-center space-y-10"
+            className="relative w-full max-w-md antique-frame antique-surface p-12 text-center space-y-10"
           >
             <div className="space-y-4">
-              <h3 className="text-3xl font-bodoni italic tracking-widest text-white">Admin Access</h3>
-              <p className="text-[10px] tracking-[0.4em] uppercase opacity-40">Personnel Verification</p>
+              <h3 className="text-3xl font-bodoni italic tracking-widest antique-gold-gradient">Admin Access</h3>
+              <p className="text-[10px] tracking-[0.4em] uppercase text-[#cbbba0]/60">Personnel Verification</p>
             </div>
 
             <div className="space-y-8">
               <input
                 type="text"
                 placeholder="ENTER EMAIL OR 'admin'"
-                className="w-full bg-transparent border-b border-white/10 py-4 text-center tracking-[0.2em] outline-none focus:border-white transition-colors text-white text-xs uppercase"
+                className="w-full bg-transparent border-b border-[#c9a259]/35 py-4 text-center tracking-[0.2em] outline-none focus:border-[#e5ca8b] transition-colors text-[#f2e6cf] text-xs uppercase placeholder:text-[#cbbba0]/40"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && onLogin(email)}
               />
               <button 
                 onClick={() => onLogin(email)}
-                className="w-full bg-white text-black py-6 text-[10px] tracking-[0.4em] uppercase font-bold hover:bg-[#fdfcf9] transition-all"
+                className="w-full antique-btn-primary py-5 text-[10px] tracking-[0.4em] uppercase font-bold transition-all cursor-pointer"
               >
                 Verify Credentials
               </button>
             </div>
             
-            <button onClick={onClose} className="text-[9px] tracking-[0.3em] uppercase opacity-20 hover:opacity-100 underline underline-offset-8">
+            <button onClick={onClose} className="text-[9px] tracking-[0.3em] uppercase text-[#cbbba0]/50 hover:text-[#e5ca8b] underline underline-offset-8 cursor-pointer">
               Cancel
             </button>
           </motion.div>
@@ -2091,16 +2103,16 @@ const ImageEditorModal = ({
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#0a0a0a]/98 backdrop-blur-3xl"
+            className="absolute inset-0 bg-[#0d0a07]/96 backdrop-blur-3xl"
           />
           <motion.div 
             initial={{ scale: 0.95, opacity: 0, y: 20 }} 
             animate={{ scale: 1, opacity: 1, y: 0 }} 
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            className="relative w-full max-w-2xl bg-[#111] border border-white/10 p-12 md:p-16 space-y-12"
+            className="relative w-full max-w-2xl antique-surface border border-[#c9a259]/35 p-12 md:p-16 space-y-12"
           >
-            <div className="space-y-4 border-b border-white/5 pb-8">
-              <h3 className="text-4xl font-bodoni italic tracking-widest text-white">{title}</h3>
+            <div className="space-y-4 border-b border-[#c9a259]/20 pb-8">
+              <h3 className="text-4xl font-bodoni italic tracking-widest antique-gold-gradient">{title}</h3>
               <div className="space-y-4">
                 <div className="p-4 bg-white/5 border border-white/10 rounded-sm">
                   <p className="text-[10px] tracking-[0.4em] uppercase text-white mb-2 font-bold">Important Instructions:</p>
@@ -2237,11 +2249,11 @@ const ImageEditorModal = ({
 };
 
 const Footer = () => (
-  <footer className="border-t border-white/5 py-24 px-12 bg-black">
+  <footer className="border-t border-[#c9a259]/25 py-24 px-12 bg-[#100c08]">
     <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-16">
       <div className="space-y-6">
-        <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#D4AF37]">The Boutique</h4>
-        <div className="text-lg md:text-xl font-bodoni uppercase tracking-wide space-y-1">
+        <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#e5ca8b]">The Boutique</h4>
+        <div className="text-lg md:text-xl font-bodoni uppercase tracking-wide space-y-1 text-[#f2e6cf]">
           <p>Pakizaah Boutique</p>
           <p>14/220 Holt PDE</p>
           <p>Thomastown, VIC 3074</p>
@@ -2250,24 +2262,24 @@ const Footer = () => (
       </div>
       
       <div className="space-y-6">
-        <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#D4AF37]">Engagement</h4>
-        <div className="text-[10px] md:text-[11px] tracking-[0.2em] uppercase space-y-4 opacity-60">
-          <p className="flex items-center gap-3"><Phone className="w-3 h-3" /> 03 9614 4531</p>
-          <p className="flex items-center gap-3"><Phone className="w-3 h-3" /> 0061 0430 244 149</p>
-          <p className="flex items-center gap-3"><Phone className="w-3 h-3" /> 0061 0452 482 019</p>
+        <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#e5ca8b]">Engagement</h4>
+        <div className="text-[10px] md:text-[11px] tracking-[0.2em] uppercase space-y-4 text-[#cbbba0]">
+          <p className="flex items-center gap-3"><Phone className="w-3 h-3 text-[#c9a259]" /> 03 9614 4531</p>
+          <p className="flex items-center gap-3"><Phone className="w-3 h-3 text-[#c9a259]" /> 0061 0430 244 149</p>
+          <p className="flex items-center gap-3"><Phone className="w-3 h-3 text-[#c9a259]" /> 0061 0452 482 019</p>
         </div>
       </div>
 
       <div className="space-y-6">
-        <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#D4AF37]">Atelier Hours</h4>
-        <div className="text-[10px] md:text-[11px] tracking-[0.2em] uppercase opacity-60 space-y-2">
-          <p className="font-bold text-white">Everyday</p>
+        <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#e5ca8b]">Atelier Hours</h4>
+        <div className="text-[10px] md:text-[11px] tracking-[0.2em] uppercase text-[#cbbba0] space-y-2">
+          <p className="font-bold text-[#f2e6cf]">Everyday</p>
           <p>11:30 AM — 02:30 PM</p>
           <p>05:30 PM — 08:00 PM</p>
         </div>
       </div>
     </div>
-    <div className="max-w-7xl mx-auto mt-16 md:mt-24 pt-8 md:pt-12 border-t border-white/5 flex flex-col md:row justify-between items-center gap-6 opacity-20 text-center md:text-left">
+    <div className="max-w-7xl mx-auto mt-16 md:mt-24 pt-8 md:pt-12 border-t border-[#c9a259]/15 flex flex-col md:flex-row justify-between items-center gap-6 text-[#cbbba0]/45 text-center md:text-left">
       <p className="text-[8px] tracking-[0.4em] md:tracking-[0.5em] uppercase">© 2024 Pakizaah. All Rights Reserved.</p>
       <div className="flex gap-6 uppercase text-[8px] tracking-[0.4em]">
         <span>Instagram</span>
@@ -2596,12 +2608,12 @@ const PakizaahApp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#fdfcf9] font-sans selection:bg-[#fdfcf9] selection:text-[#0a0a0a]">
+    <div className="min-h-screen bg-[#14100b] text-[#f2e6cf] font-sans selection:bg-[#c9a259] selection:text-[#14100b]">
       <div className="fixed bottom-8 left-8 z-[200]">
         {isAdminLoggedIn && (
            <button 
              onClick={syncAllToCloud}
-             className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-full hover:bg-white hover:text-black transition-all group flex items-center gap-3 overflow-hidden"
+             className="bg-[#1b150e]/90 backdrop-blur-md border border-[#c9a259]/45 text-[#e5ca8b] p-4 rounded-full hover:bg-[#c9a259] hover:text-[#14100b] transition-all group flex items-center gap-3 overflow-hidden shadow-2xl cursor-pointer"
            >
              <Save className="w-5 h-5" />
              <span className="text-[9px] tracking-[0.2em] font-bold uppercase max-w-0 group-hover:max-w-xs transition-all duration-500">Sync All to Cloud</span>
@@ -2658,11 +2670,15 @@ const PakizaahApp = () => {
         )}
 
         {/* The Curation Gallery */}
-        <section id="collections" className={cn("py-20 md:py-40 px-4 md:px-8", activePage !== 'home' && "pt-40 md:pt-60")}>
+        <section id="collections" className={cn("relative py-20 md:py-36 px-4 md:px-8 bg-[#14100b]", activePage !== 'home' && "pt-40 md:pt-60")}>
           <div className="max-w-[1600px] mx-auto">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 md:mb-32 border-b border-white/5 pb-8 md:pb-16 gap-12 md:gap-0">
-              <div className="space-y-4 md:space-y-6">
-                <h3 className="text-4xl sm:text-6xl md:text-8xl font-bodoni font-light tracking-tight uppercase leading-tight">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 md:mb-28 border-b border-[#c9a259]/25 pb-8 md:pb-14 gap-12 md:gap-0">
+              <div className="space-y-3 md:space-y-5">
+                <p className="text-[9px] md:text-[10px] tracking-[0.55em] uppercase text-[#c9a259] font-semibold flex items-center gap-3">
+                  <span className="w-6 h-[1px] bg-[#c9a259]/60" />
+                  Royal Heirloom Curation
+                </p>
+                <h3 className="text-4xl sm:text-6xl md:text-8xl font-antique font-normal tracking-[0.06em] uppercase leading-tight antique-gold-gradient">
                   {activeSubcategory ? activeSubcategory : (
                     activePage === 'collections' ? 'Exclusive Sale' :
                     activePage === 'home' ? 'The Heritage Series' : 
@@ -2679,13 +2695,13 @@ const PakizaahApp = () => {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search code or piece name..."
-                      className="bg-white/5 border border-white/10 focus:border-[#D4AF37] px-4 pl-9 py-2.5 md:py-3 rounded-full text-[9px] md:text-[10px] tracking-[0.15em] uppercase font-mono text-[#D4AF37] placeholder:text-white/30 outline-none transition-all w-full shadow-inner"
+                      className="bg-[#1b150e]/90 border border-[#c9a259]/30 focus:border-[#e5ca8b] px-4 pl-9 py-2.5 md:py-3 rounded-full text-[9px] md:text-[10px] tracking-[0.15em] uppercase font-mono text-[#e5ca8b] placeholder:text-[#cbbba0]/40 outline-none transition-all w-full shadow-inner"
                     />
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40 pointer-events-none" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#c9a259]/60 pointer-events-none" />
                     {searchQuery && (
                       <button 
                         onClick={() => setSearchQuery('')} 
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white text-xs px-1"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#cbbba0]/60 hover:text-[#f2e6cf] text-xs px-1 cursor-pointer"
                         title="Clear search"
                       >
                         ✕
@@ -2696,7 +2712,7 @@ const PakizaahApp = () => {
                   {isAdminLoggedIn && (
                     <button 
                       onClick={addProduct}
-                      className="bg-white/10 backdrop-blur-xl border border-white/20 px-5 md:px-6 py-2.5 md:py-3 rounded-full flex items-center justify-center gap-2 hover:bg-white hover:text-black transition-all group font-bold tracking-[0.2em] uppercase text-[9px] md:text-[11px] w-full sm:w-auto"
+                      className="bg-[#1b150e]/90 backdrop-blur-xl border border-[#c9a259]/45 text-[#e5ca8b] px-5 md:px-6 py-2.5 md:py-3 rounded-full flex items-center justify-center gap-2 hover:bg-[#c9a259] hover:text-[#14100b] transition-all group font-bold tracking-[0.2em] uppercase text-[9px] md:text-[11px] w-full sm:w-auto cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
                       New Creation
@@ -2708,36 +2724,36 @@ const PakizaahApp = () => {
                       <select 
                         value={activeSubcategory || ""}
                         onChange={(e) => setActiveSubcategory(e.target.value || null)}
-                        className="bg-white/5 border border-white/10 px-5 md:px-6 py-2.5 md:py-3 rounded-full text-[9px] md:text-[10px] tracking-[0.2em] uppercase font-bold outline-none hover:bg-white/10 transition-all cursor-pointer appearance-none pr-9 md:pr-10 w-full sm:min-w-[180px]"
+                        className="bg-[#1b150e]/90 border border-[#c9a259]/35 text-[#f2e6cf] px-5 md:px-6 py-2.5 md:py-3 rounded-full text-[9px] md:text-[10px] tracking-[0.2em] uppercase font-bold outline-none hover:border-[#e5ca8b] transition-all cursor-pointer appearance-none pr-9 md:pr-10 w-full sm:min-w-[180px]"
                       >
-                        <option value="" className="bg-[#0a0a0a]">All Collections</option>
+                        <option value="" className="bg-[#14100b]">All Collections</option>
                         {(activePage === 'jewelry' ? JEWELRY_SUBCATEGORIES : 
                           activePage === 'fabric' ? APPAREL_SUBCATEGORIES : 
                           [...APPAREL_SUBCATEGORIES, ...JEWELRY_SUBCATEGORIES]
                         ).map((sub: string) => (
-                          <option key={sub} value={sub} className="bg-[#0a0a0a]">{sub}</option>
+                          <option key={sub} value={sub} className="bg-[#14100b]">{sub}</option>
                         ))}
                       </select>
-                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 opacity-40 pointer-events-none" />
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 text-[#c9a259] pointer-events-none" />
                     </div>
                   )}
                 </div>
 
-                <div className="flex gap-6 md:gap-10 text-[8px] md:text-[9px] tracking-[0.3em] uppercase font-bold pb-2 border-b md:border-b-0 border-white/5 w-full justify-center md:justify-end items-center flex-wrap">
+                <div className="flex gap-6 md:gap-10 text-[8px] md:text-[9px] tracking-[0.3em] uppercase font-bold pb-2 border-b md:border-b-0 border-[#c9a259]/20 w-full justify-center md:justify-end items-center flex-wrap">
                   <span 
                     onClick={() => { setActivePage('collections'); setActiveSubcategory(null); }} 
                     className={cn(
-                      "cursor-pointer transition-all uppercase flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 animate-exclusive-flicker text-[#D4AF37]"
+                      "cursor-pointer transition-all uppercase flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#c9a259]/55 bg-[#c9a259]/12 animate-exclusive-flicker text-[#e5ca8b]"
                     )}
                   >
                     <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#D4AF37]"></span>
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c9a259] opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#e5ca8b]"></span>
                     </span>
                     Exclusive Sale
                   </span>
-                  <span onClick={() => { setActivePage('jewelry'); setActiveSubcategory(null); }} className={cn("cursor-pointer transition-opacity uppercase", activePage === 'jewelry' ? "text-white border-b border-white" : "opacity-30 hover:opacity-100")}>Jewelry</span>
-                  <span onClick={() => { setActivePage('fabric'); setActiveSubcategory(null); }} className={cn("cursor-pointer transition-opacity uppercase", activePage === 'fabric' ? "text-white border-b border-white" : "opacity-30 hover:opacity-100")}>Apparel</span>
+                  <span onClick={() => { setActivePage('jewelry'); setActiveSubcategory(null); }} className={cn("cursor-pointer transition-all uppercase", activePage === 'jewelry' ? "text-[#e5ca8b] border-b border-[#c9a259]" : "text-[#cbbba0]/55 hover:text-[#f2e6cf]")}>Jewelry</span>
+                  <span onClick={() => { setActivePage('fabric'); setActiveSubcategory(null); }} className={cn("cursor-pointer transition-all uppercase", activePage === 'fabric' ? "text-[#e5ca8b] border-b border-[#c9a259]" : "text-[#cbbba0]/55 hover:text-[#f2e6cf]")}>Apparel</span>
                 </div>
               </div>
             </div>
@@ -2796,9 +2812,9 @@ const PakizaahApp = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.05, duration: 1 }}
                         viewport={{ once: true }}
-                        className={cn("group", activePage !== 'home' && "scale-[0.95] origin-top")}
+                        className={cn("group antique-card p-3 md:p-4", activePage !== 'home' && "scale-[0.97] origin-top")}
                       >
-                  <div className="relative aspect-[3/4] overflow-hidden mb-6 md:mb-10 bg-white/5 cursor-pointer" onClick={() => setSelectedProduct(p)}>
+                  <div className="relative aspect-[3/4] overflow-hidden mb-5 md:mb-7 bg-[#1b150e] border border-[#c9a259]/25 antique-photo-edge cursor-pointer" onClick={() => setSelectedProduct(p)}>
                     <EditableImage 
                       src={p.image}
                       secondSrc={p.secondImage}
@@ -2836,8 +2852,8 @@ const PakizaahApp = () => {
                     )}
 
                     {p.soldOut && (
-                      <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-[0.5px] pointer-events-none select-none overflow-hidden">
-                        <div className="w-[141%] bg-[#D4AF37] text-black font-black text-[10px] md:text-xs tracking-[0.4em] uppercase py-2 md:py-3 text-center rotate-[-45deg] shadow-[0_4px_10px_rgba(0,0,0,0.5)] border-y-2 border-black/15">
+                      <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#14100b]/35 backdrop-blur-[0.5px] pointer-events-none select-none overflow-hidden">
+                        <div className="w-[141%] bg-gradient-to-r from-[#a8813c] via-[#e5ca8b] to-[#a8813c] text-[#14100b] font-black text-[10px] md:text-xs tracking-[0.4em] uppercase py-2 md:py-3 text-center rotate-[-45deg] shadow-[0_4px_14px_rgba(0,0,0,0.6)] border-y border-[#14100b]/30">
                           SOLD OUT
                         </div>
                       </div>
@@ -2849,7 +2865,7 @@ const PakizaahApp = () => {
                           e.stopPropagation();
                           addToCart(p);
                         }}
-                        className="absolute bottom-6 md:bottom-10 left-6 md:left-10 right-6 md:right-10 bg-white text-black py-4 md:py-5 text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500 z-10 shadow-2xl"
+                        className="absolute bottom-5 md:bottom-8 left-5 md:left-8 right-5 md:right-8 antique-btn-primary py-3.5 md:py-4 text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500 z-10 cursor-pointer"
                       >
                         Acquire Selection
                       </button>
@@ -2859,7 +2875,7 @@ const PakizaahApp = () => {
                         onClick={(e) => {
                           e.stopPropagation();
                         }}
-                        className="absolute bottom-6 md:bottom-10 left-6 md:left-10 right-6 md:right-10 bg-zinc-800 text-zinc-500 py-4 md:py-5 text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500 z-10 cursor-not-allowed border border-white/5"
+                        className="absolute bottom-6 md:bottom-10 left-6 md:left-10 right-6 md:right-10 bg-[#241c13]/95 text-[#cbbba0]/50 py-4 md:py-5 text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500 z-10 cursor-not-allowed border border-[#c9a259]/20"
                       >
                         SOLD OUT
                       </button>
@@ -2930,61 +2946,61 @@ const PakizaahApp = () => {
                           <select 
                             value={p.category || 'apparel'}
                             onChange={(e) => updateProduct(p.id, { category: e.target.value, subcategory: null })}
-                            className="bg-white/5 border border-white/10 px-3 py-1 text-[8px] tracking-[0.4em] uppercase opacity-40 outline-none focus:border-[#D4AF37] w-full text-white appearance-none"
+                            className="bg-[#14100b]/80 border border-[#c9a259]/25 px-3 py-1 text-[8px] tracking-[0.4em] uppercase text-[#d5c5ab] outline-none focus:border-[#e5ca8b] w-full appearance-none"
                           >
-                            <option value="apparel" className="bg-[#0a0a0a]">Apparel</option>
-                            <option value="jewelry" className="bg-[#0a0a0a]">Jewelry</option>
-                            <option value="fabric" className="bg-[#0a0a0a]">Fabric (Apparel)</option>
-                            <option value="collections" className="bg-[#0a0a0a]">Exclusive Sale</option>
+                            <option value="apparel" className="bg-[#1b150e]">Apparel</option>
+                            <option value="jewelry" className="bg-[#1b150e]">Jewelry</option>
+                            <option value="fabric" className="bg-[#1b150e]">Fabric (Apparel)</option>
+                            <option value="collections" className="bg-[#1b150e]">Exclusive Sale</option>
                           </select>
                           
                           {(p.category === 'jewelry' || p.category === 'fabric' || p.category === 'apparel' || p.category === 'collections' || p.name.toLowerCase().includes('jewelry') || p.name.toLowerCase().includes('fabric')) && (
                             <select 
                               value={p.subcategory || ''}
                               onChange={(e) => updateProduct(p.id, { subcategory: e.target.value })}
-                              className="bg-white/5 border border-white/10 px-3 py-1 text-[8px] tracking-[0.4em] uppercase opacity-40 outline-none focus:border-[#D4AF37] w-full text-white appearance-none mt-2"
+                              className="bg-[#14100b]/80 border border-[#c9a259]/25 px-3 py-1 text-[8px] tracking-[0.4em] uppercase text-[#d5c5ab] outline-none focus:border-[#e5ca8b] w-full appearance-none mt-2"
                             >
-                              <option value="" className="bg-[#0a0a0a]">Select Subcategory</option>
+                              <option value="" className="bg-[#1b150e]">Select Subcategory</option>
                               {(p.category === 'jewelry' || p.name.toLowerCase().includes('jewelry') ? JEWELRY_SUBCATEGORIES : 
                                 p.category === 'collections' ? [...APPAREL_SUBCATEGORIES, ...JEWELRY_SUBCATEGORIES] : 
                                 APPAREL_SUBCATEGORIES).map((sub: string) => (
-                                <option key={sub} value={sub} className="bg-[#0a0a0a]">{sub}</option>
+                                <option key={sub} value={sub} className="bg-[#1b150e]">{sub}</option>
                               ))}
                             </select>
                           )}
 
                           <div className="grid grid-cols-2 gap-2 mt-2">
                             <div>
-                              <label className="text-[7px] tracking-[0.1em] opacity-30 uppercase block mb-1">Was Price</label>
+                              <label className="text-[7px] tracking-[0.1em] text-[#cbbba0]/60 uppercase block mb-1">Was Price</label>
                               <input 
                                 type="text"
                                 value={p.wasPrice || ''}
                                 onChange={(e) => updateProduct(p.id, { wasPrice: e.target.value })}
-                                className="bg-white/5 border border-white/10 px-2 py-1 text-[9px] outline-none focus:border-[#D4AF37] w-full text-white"
+                                className="bg-[#14100b]/80 border border-[#c9a259]/25 px-2 py-1 text-[9px] outline-none focus:border-[#e5ca8b] w-full text-[#f2e6cf]"
                                 placeholder="e.g. A$45,000"
                               />
                             </div>
                             <div>
-                              <label className="text-[7px] tracking-[0.1em] opacity-30 uppercase block mb-1">Sale Price</label>
+                              <label className="text-[7px] tracking-[0.1em] text-[#cbbba0]/60 uppercase block mb-1">Sale Price</label>
                               <input 
                                 type="text"
                                 value={p.salePrice || ''}
                                 onChange={(e) => updateProduct(p.id, { salePrice: e.target.value })}
-                                className="bg-[#D4AF37]/5 border border-[#D4AF37]/20 px-2 py-1 text-[9px] outline-none focus:border-[#D4AF37] w-full text-[#D4AF37]"
+                                className="bg-[#c9a259]/10 border border-[#c9a259]/30 px-2 py-1 text-[9px] outline-none focus:border-[#e5ca8b] w-full text-[#e5ca8b]"
                                 placeholder="e.g. A$29,500"
                               />
                             </div>
                           </div>
                           
-                          <div className="flex items-center gap-2 mt-2 bg-white/5 p-2 border border-white/10 rounded">
+                          <div className="flex items-center gap-2 mt-2 bg-[#14100b]/70 p-2 border border-[#c9a259]/25 rounded">
                             <input 
                               type="checkbox"
                               id={`soldOut-${p.id}`}
                               checked={!!p.soldOut}
                               onChange={(e) => updateProduct(p.id, { soldOut: e.target.checked })}
-                              className="accent-[#D4AF37] h-3.5 w-3.5 cursor-pointer rounded border-white/10 bg-white/5"
+                              className="accent-[#c9a259] h-3.5 w-3.5 cursor-pointer rounded border-[#c9a259]/30 bg-[#14100b]"
                             />
-                            <label htmlFor={`soldOut-${p.id}`} className="text-[8px] tracking-[0.15em] uppercase font-bold text-[#D4AF37] select-none cursor-pointer">
+                            <label htmlFor={`soldOut-${p.id}`} className="text-[8px] tracking-[0.15em] uppercase font-bold text-[#e5ca8b] select-none cursor-pointer">
                               Mark as Sold Out
                             </label>
                           </div>
@@ -2993,28 +3009,28 @@ const PakizaahApp = () => {
                         <div className="space-y-1.5">
                           {p.code && (
                             <div className="mb-1">
-                              <span className="inline-block bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/50 text-[11px] md:text-[13px] font-mono font-bold tracking-widest px-2.5 py-1 rounded uppercase shadow-sm">
+                              <span className="inline-block bg-[#c9a259]/15 text-[#e5ca8b] border border-[#c9a259]/45 text-[11px] md:text-[13px] font-mono font-bold tracking-widest px-2.5 py-1 uppercase shadow-sm">
                                 CODE: #{p.code}
                               </span>
                             </div>
                           )}
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="text-lg md:text-xl font-bodoni uppercase tracking-wider">{p.name}</h4>
+                            <h4 className="text-lg md:text-xl font-bodoni uppercase tracking-wider text-[#f2e6cf]">{p.name}</h4>
                             {p.soldOut && (
-                              <span className="bg-[#D4AF37] text-black font-black text-[7px] tracking-widest px-1.5 py-0.5 rounded uppercase shadow-sm">
+                              <span className="bg-gradient-to-r from-[#8b6a30] via-[#e5ca8b] to-[#8b6a30] text-[#14100b] font-black text-[7px] tracking-widest px-1.5 py-0.5 uppercase shadow-sm">
                                 SOLD OUT
                               </span>
                             )}
                           </div>
-                          <p className="text-[9px] md:text-[10px] tracking-[0.3em] uppercase opacity-30 italic leading-relaxed">{p.desc}</p>
+                          <p className="text-[9px] md:text-[10px] tracking-[0.28em] uppercase text-[#cbbba0]/70 italic leading-relaxed">{p.desc}</p>
                           {(p.wasPrice || p.salePrice) && (
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-2 text-[9px] tracking-[0.15em] uppercase font-bold text-white/90">
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-2 text-[9px] tracking-[0.15em] uppercase font-bold text-[#f2e6cf]">
                               {p.wasPrice && (
-                                <span className="text-white/40">Was: <span className="relative inline-block text-white/30 px-1 font-semibold">{p.wasPrice}<span className="absolute left-[-5%] right-[-5%] top-[50%] h-[1.5px] bg-[#D4AF37]/80 -rotate-[12deg] transform origin-center pointer-events-none" /></span></span>
+                                <span className="text-[#cbbba0]/60">Was: <span className="relative inline-block text-[#cbbba0]/55 px-1 font-semibold">{p.wasPrice}<span className="absolute left-[-5%] right-[-5%] top-[50%] h-[1.5px] bg-[#c9a259]/85 -rotate-[12deg] transform origin-center pointer-events-none" /></span></span>
                               )}
-                              {p.wasPrice && p.salePrice && <span className="opacity-20">•</span>}
+                              {p.wasPrice && p.salePrice && <span className="text-[#c9a259]/40">•</span>}
                               {p.salePrice && (
-                                <span className="text-[#D4AF37]">Sale Price: {p.salePrice}</span>
+                                <span className="text-[#e5ca8b]">Sale Price: {p.salePrice}</span>
                               )}
                             </div>
                           )}
@@ -3025,7 +3041,7 @@ const PakizaahApp = () => {
                                 e.stopPropagation();
                                 setWhatsappInquiryItems([p]);
                               }}
-                              className="inline-flex items-center gap-2 text-[#25D366] hover:text-white hover:bg-[#25D366] text-[8px] md:text-[9px] tracking-[0.2em] uppercase font-bold transition-all duration-300 border border-[#25D366]/35 hover:border-[#25D366] px-2.5 py-1.5 rounded bg-[#25D366]/5 cursor-pointer"
+                              className="inline-flex items-center gap-2 text-[#5ce18c] hover:text-white hover:bg-[#25D366] text-[8px] md:text-[9px] tracking-[0.2em] uppercase font-bold transition-all duration-300 border border-[#25D366]/35 hover:border-[#25D366] px-2.5 py-1.5 bg-[#25D366]/8 cursor-pointer"
                             >
                               <svg className="w-3 h-3 md:w-3.5 md:h-3.5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.713-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.42 9.863-9.864.001-2.637-1.03-5.115-2.903-6.99-1.872-1.873-4.35-2.903-6.986-2.904-5.44 0-9.866 4.425-9.869 9.868-.001 1.79.468 3.548 1.36 5.113L1.816 22.33l4.831-1.266zM17.522 14.382c-.3-.149-1.78-.879-2.055-.978-.277-.1-.478-.149-.68.149-.2.3-.775.979-.95 1.178-.175.2-.351.224-.651.075-.3-.15-1.267-.467-2.414-1.492-.893-.797-1.496-1.78-1.671-2.08-.175-.3-.019-.462.13-.61.135-.133.3-.349.45-.523.15-.174.2-.3.3-.499.1-.2.05-.375-.025-.524-.075-.15-.68-1.64-.931-2.24-.244-.59-.513-.51-.68-.51-.175-.008-.375-.01-.575-.01-.2 0-.525.075-.8.376-.275.3-.1.177-1.05 1.1-.95 1.1-1.025 2.199-1.025 3.321s.8 2.22 1.1 2.62c.3.4 2.371 3.621 5.741 5.072 2.235.962 3.125 1.01 4.11.861.73-.11 1.78-.727 2.03-1.424.25-.699.25-1.299.175-1.424-.075-.125-.275-.199-.575-.349z"/>
@@ -3046,8 +3062,8 @@ const PakizaahApp = () => {
         {activePage === 'home' && (
           <>
             {/* Feature Cinematic Spread */}
-            <section className="relative h-screen grid grid-cols-1 md:grid-cols-2">
-              <div className="relative h-full overflow-hidden">
+            <section className="relative min-h-screen grid grid-cols-1 md:grid-cols-2 border-t border-[#c9a259]/20 bg-[#14100b]">
+              <div className="relative min-h-[55vh] md:h-full overflow-hidden border-b md:border-b-0 md:border-r border-[#c9a259]/25 antique-photo-edge">
                 <EditableImage 
                   src={config.artisanImage}
                   alt="Artisan Detail"
@@ -3058,23 +3074,26 @@ const PakizaahApp = () => {
                   imageClassName="opacity-100 transition-all duration-1000"
                 />
               </div>
-              <div className="bg-[#0a0a0a] flex items-center justify-center p-12 md:p-24 border-l border-white/5">
-                <div className="max-w-xl space-y-12">
-                  <span className="text-[10px] tracking-[0.8em] uppercase opacity-30 block">Master Artisans</span>
+              <div className="bg-gradient-to-br from-[#1b150e] via-[#15100b] to-[#110d08] flex items-center justify-center p-10 md:p-24">
+                <div className="max-w-xl space-y-10">
+                  <span className="text-[10px] tracking-[0.7em] uppercase text-[#c9a259] flex items-center gap-3 font-semibold">
+                    <span className="w-6 h-[1px] bg-[#c9a259]/60" />
+                    Master Artisans
+                  </span>
                   <div>
-                    <h2 className="text-6xl md:text-8xl font-bodoni italic font-light leading-none">The Soul of<br />Pakizaah</h2>
+                    <h2 className="text-5xl md:text-8xl font-bodoni italic font-light leading-none text-[#f2e6cf]">The Soul of<br /><span className="antique-gold-gradient not-italic font-antique">Pakizaah</span></h2>
                     <motion.p 
                       initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
-                      className="text-lg md:text-xl tracking-tight font-bodoni font-bold italic text-[#D4AF37] mt-6"
+                      className="text-lg md:text-xl tracking-wide font-serif font-semibold italic text-[#e5ca8b] mt-6"
                     >
                       Meet Our Founder: Mrs. Monika Sondhi
                     </motion.p>
                   </div>
-                  <p className="text-xl serif font-light italic leading-relaxed opacity-60">
+                  <p className="text-xl md:text-2xl font-serif font-light italic leading-relaxed text-[#cbbba0]">
                     In a world of fleeting trends, we stand for the permanent. Our artisans spend hundreds of hours on a single weave, ensuring that the legacy of a thousand years lives in every thread.
                   </p>
-                  <div className="pt-8 flex flex-col gap-8">
+                  <div className="pt-6 flex flex-col gap-8">
                     <button 
                       onClick={() => {
                         const element = document.getElementById('collections');
@@ -3082,14 +3101,14 @@ const PakizaahApp = () => {
                           element.scrollIntoView({ behavior: 'smooth' });
                         }
                       }}
-                      className="w-max px-12 py-5 bg-[#fdfcf9] text-black text-[10px] tracking-[0.5em] uppercase font-bold flex items-center gap-6 group cursor-pointer"
+                      className="w-max px-12 py-5 antique-btn-primary text-[10px] tracking-[0.5em] uppercase font-bold flex items-center gap-6 group cursor-pointer transition-all"
                     >
                       View Atelier <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
                     </button>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-12 pt-12 border-t border-white/5 opacity-60 text-[10px] tracking-[0.4em] uppercase font-bold">
-                      <div className="text-[#D4AF37]">Bollywood Inspired Apparel</div>
-                      <div className="text-white">Worldwide Shipping</div>
-                      <div className="text-white">Latest and High End Designs</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-[#c9a259]/20 text-[10px] tracking-[0.35em] uppercase font-bold">
+                      <div className="text-[#e5ca8b]">Bollywood Inspired Apparel</div>
+                      <div className="text-[#d5c5ab]">Worldwide Shipping</div>
+                      <div className="text-[#d5c5ab]">Latest and High End Designs</div>
                     </div>
                   </div>
                 </div>
@@ -3097,20 +3116,26 @@ const PakizaahApp = () => {
             </section>
 
             {/* Video Narrative Section */}
-            <section className="py-20 md:py-40 px-4 md:px-8 bg-[#0a0a0a]">
-              <div className="max-w-[1600px] mx-auto space-y-12 md:space-y-20">
-                <div className="text-center space-y-6 md:space-y-8">
+            <section className="py-20 md:py-36 px-4 md:px-8 bg-[#120e09] border-t border-[#c9a259]/20">
+              <div className="max-w-[1600px] mx-auto space-y-12 md:space-y-16">
+                <div className="text-center space-y-5">
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 1 }}
+                    className="space-y-4"
                   >
-                    <span className="text-[9px] md:text-[10px] tracking-[0.6em] md:tracking-[1em] uppercase opacity-40 block mb-4 md:mb-6">The Art of the Craft</span>
-                    <h3 className="text-3xl sm:text-4xl md:text-7xl font-bodoni italic font-light text-white">A Legacy in Motion</h3>
+                    <span className="text-[9px] md:text-[10px] tracking-[0.6em] md:tracking-[0.9em] uppercase text-[#c9a259] block">The Art of the Craft</span>
+                    <h3 className="text-3xl sm:text-5xl md:text-7xl font-bodoni italic font-light text-[#f2e6cf]">A Legacy in Motion</h3>
+                    <div className="flex items-center justify-center gap-4 pt-1">
+                      <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-[#c9a259]/70" />
+                      <span className="w-2 h-2 rotate-45 bg-[#c9a259]" />
+                      <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-[#c9a259]/70" />
+                    </div>
                   </motion.div>
                 </div>
 
-                <div className="relative aspect-video overflow-hidden group border border-white/5 bg-white/5 shadow-2xl">
+                <div className="relative aspect-video overflow-hidden group antique-frame bg-[#1b150e]">
                   {config.videoUrl ? (
                     <div className="w-full h-full">
                       {/* For Drive links, if the direct stream fails, we use the Preview Player which is more reliable */}
@@ -3142,7 +3167,7 @@ const PakizaahApp = () => {
                       })()}
                     </div>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center italic opacity-20 serif text-2xl">
+                    <div className="w-full h-full flex items-center justify-center italic text-[#cbbba0]/40 font-serif text-2xl">
                       Narrative Vision
                     </div>
                   )}
@@ -3157,26 +3182,31 @@ const PakizaahApp = () => {
                           title: 'Narrative Video URL'
                         });
                       }}
-                      className="absolute top-8 right-8 bg-black/60 backdrop-blur-xl p-4 rounded-full opacity-0 group-hover:opacity-100 text-white transition-all z-40 shadow-2xl scale-110 flex items-center justify-center border border-white/20"
+                      className="absolute top-8 right-8 bg-[#14100b]/80 backdrop-blur-xl p-4 rounded-full opacity-0 group-hover:opacity-100 text-[#e5ca8b] transition-all z-40 shadow-2xl scale-110 flex items-center justify-center border border-[#c9a259]/45 cursor-pointer"
                       title="Edit Video"
                     >
                       <Settings className="w-5 h-5" />
                     </button>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#14100b]/35 to-transparent pointer-events-none" />
                 </div>
               </div>
             </section>
 
             {/* Fine Jewelry Call-out */}
-            <section className="py-20 md:py-40 px-4 md:px-8 bg-[#0a0a0a]">
-              <div className="max-w-[1200px] mx-auto text-center space-y-12 md:space-y-20">
-                <div className="space-y-4 md:space-y-6">
-                  <p className="text-[9px] md:text-[10px] tracking-[0.6em] md:tracking-[1em] uppercase opacity-30">Adornments</p>
-                  <h2 className="text-4xl sm:text-7xl md:text-9xl font-bodoni font-light uppercase tracking-tighter">Artisanal Jewelry</h2>
+            <section className="py-20 md:py-36 px-4 md:px-8 bg-[#14100b] border-t border-[#c9a259]/20">
+              <div className="max-w-[1200px] mx-auto text-center space-y-12 md:space-y-16">
+                <div className="space-y-4 md:space-y-5">
+                  <p className="text-[9px] md:text-[10px] tracking-[0.6em] md:tracking-[0.9em] uppercase text-[#c9a259]">Royal Adornments</p>
+                  <h2 className="text-4xl sm:text-7xl md:text-8xl font-antique font-normal uppercase tracking-[0.12em] antique-gold-gradient">Artisanal Jewelry</h2>
+                  <div className="flex items-center justify-center gap-4 pt-1">
+                    <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-[#c9a259]/70" />
+                    <span className="w-2 h-2 rotate-45 bg-[#c9a259]" />
+                    <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-[#c9a259]/70" />
+                  </div>
                 </div>
                 
-                <div className="relative aspect-video overflow-hidden border border-white/5">
+                <div className="relative aspect-video overflow-hidden antique-frame bg-[#1b150e]">
                    <EditableImage 
                     src={config.jewelryImage}
                     alt="Jewelry"
@@ -3187,10 +3217,18 @@ const PakizaahApp = () => {
                     imageClassName="opacity-100 transition-transform duration-[5s]"
                    />
                    <div className="absolute inset-0 flex items-end justify-end p-4 md:p-16 pointer-events-none">
-                      <div className="p-6 md:p-12 border border-white/20 backdrop-blur-xl bg-black/10 text-right space-y-4 md:space-y-6 max-w-[280px] md:max-w-sm pointer-events-auto">
-                        <h4 className="text-2xl md:text-4xl font-bodoni italic">Bespoke Curation</h4>
-                        <p className="text-[8px] md:text-[10px] tracking-[0.3em] md:tracking-[0.4em] uppercase opacity-60">Limited Edition Hand-Carved Masterpieces</p>
-                        <button className="text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold border-b border-white/50 pb-2 hover:border-white transition-colors ml-auto block">Request Access</button>
+                      <div className="p-6 md:p-10 border border-[#c9a259]/45 backdrop-blur-xl bg-[#14100b]/78 text-right space-y-4 md:space-y-5 max-w-[290px] md:max-w-sm pointer-events-auto shadow-2xl">
+                        <h4 className="text-2xl md:text-4xl font-bodoni italic text-[#e5ca8b]">Bespoke Curation</h4>
+                        <p className="text-[8px] md:text-[10px] tracking-[0.3em] md:tracking-[0.38em] uppercase text-[#d5c5ab]">Limited Edition Hand-Carved Masterpieces</p>
+                        <button
+                          onClick={() => {
+                            setActivePage('jewelry');
+                            setActiveSubcategory(null);
+                          }}
+                          className="text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase font-bold text-[#e5ca8b] border-b border-[#c9a259]/60 pb-2 hover:border-[#f2e6cf] hover:text-[#f2e6cf] transition-colors ml-auto block cursor-pointer"
+                        >
+                          Request Access
+                        </button>
                       </div>
                    </div>
                 </div>
@@ -3203,26 +3241,26 @@ const PakizaahApp = () => {
         )}
 
         {/* Atelier Location Map Section */}
-        <section id="location-map" className="py-20 md:py-32 px-4 md:px-8 bg-[#0a0a0a] border-t border-white/5">
+        <section id="location-map" className="py-20 md:py-32 px-4 md:px-8 bg-[#120e09] border-t border-[#c9a259]/20">
           <div className="max-w-[1600px] mx-auto space-y-12">
             <div className="text-center space-y-4">
-              <p className="text-[9px] md:text-[10px] tracking-[0.6em] md:tracking-[1em] uppercase opacity-30">Visit the Atelier</p>
-              <h2 className="text-3xl sm:text-5xl font-bodoni font-light uppercase tracking-tight text-[#D4AF37]">Our Location</h2>
-              <p className="text-[11px] md:text-xs tracking-[0.2em] uppercase opacity-50 max-w-lg mx-auto">
+              <p className="text-[9px] md:text-[10px] tracking-[0.6em] md:tracking-[0.9em] uppercase text-[#c9a259]">Visit the Atelier</p>
+              <h2 className="text-3xl sm:text-5xl font-antique font-normal uppercase tracking-[0.16em] antique-gold-gradient">Our Location</h2>
+              <p className="text-[11px] md:text-xs tracking-[0.22em] uppercase text-[#cbbba0] max-w-lg mx-auto">
                 14/220 Holt PDE, Thomastown, VIC 3074, Melbourne, Australia
               </p>
             </div>
             
-            <div className="relative w-full h-[350px] md:h-[500px] bg-white/5 border border-white/10 rounded-sm overflow-hidden group">
+            <div className="relative w-full h-[350px] md:h-[500px] bg-[#1b150e] antique-frame overflow-hidden group">
               <iframe 
                 title="Pakizaah Boutique Google Map"
                 src="https://maps.google.com/maps?q=Pakizaah%20Boutique,%2014/220%20Holt%20Pde,%20Thomastown%20VIC%203074&t=&z=15&ie=UTF8&iwloc=&output=embed" 
-                className="w-full h-full border-0 opacity-80 contrast-[1.05] grayscale invert transition-all duration-700 group-hover:grayscale-0 group-hover:invert-0 group-hover:opacity-100"
+                className="w-full h-full border-0 opacity-85 sepia-[0.45] contrast-[1.05] brightness-[0.82] transition-all duration-700 group-hover:sepia-0 group-hover:brightness-100 group-hover:opacity-100"
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
-              <div className="absolute top-4 right-4 bg-black/80 backdrop-blur-md px-4 py-2 border border-[#D4AF37]/30 text-[#D4AF37] text-[9px] tracking-widest uppercase font-bold rounded shadow-lg pointer-events-none group-hover:opacity-0 transition-opacity duration-500">
+              <div className="absolute top-5 right-5 bg-[#14100b]/88 backdrop-blur-md px-4 py-2 border border-[#c9a259]/45 text-[#e5ca8b] text-[9px] tracking-[0.3em] uppercase font-bold shadow-lg pointer-events-none group-hover:opacity-0 transition-opacity duration-500">
                 Atelier Coordinates
               </div>
             </div>
@@ -3236,15 +3274,22 @@ const PakizaahApp = () => {
         />
       </main>
 
-      <footer className="bg-[#0a0a0a] border-t border-white/5 pt-20 md:pt-40 pb-12 md:pb-16 px-6 md:px-8">
-        <div className="max-w-[1800px] mx-auto space-y-16 md:space-y-24">
+      <footer className="relative bg-[#0f0c08] border-t border-[#c9a259]/30 pt-20 md:pt-36 pb-12 md:pb-16 px-6 md:px-8 overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-48"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 80% at 50% 0%, rgba(201, 162, 89, 0.08) 0%, transparent 75%)',
+          }}
+        />
+        <div className="relative max-w-[1800px] mx-auto space-y-16 md:space-y-24">
           <div className="text-center space-y-8 md:space-y-12">
-            <h2 className="text-4xl sm:text-6xl md:text-9xl font-bodoni font-light tracking-[0.2em] md:tracking-[0.4em] uppercase text-white/5">Pakizaah</h2>
+            <h2 className="text-4xl sm:text-6xl md:text-9xl font-antique font-normal tracking-[0.26em] md:tracking-[0.42em] uppercase text-[#c9a259]/[0.12]">Pakizaah</h2>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-16 text-left max-w-7xl mx-auto pt-8 md:pt-16">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-16 text-left max-w-7xl mx-auto pt-8 md:pt-14 border-t border-[#c9a259]/15">
               <div className="space-y-4 md:space-y-6">
-                <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#D4AF37]">The Boutique</h4>
-                <div className="text-lg md:text-xl font-bodoni uppercase tracking-wide space-y-1">
+                <h4 className="text-[10px] tracking-[0.42em] uppercase font-bold text-[#e5ca8b]">The Boutique</h4>
+                <div className="text-lg md:text-xl font-serif uppercase tracking-wider space-y-1 text-[#f2e6cf]">
                   <p>Pakizaah Boutique</p>
                   <p>14/220 Holt PDE</p>
                   <p>Thomastown, VIC 3074</p>
@@ -3253,24 +3298,24 @@ const PakizaahApp = () => {
               </div>
               
               <div className="space-y-4 md:space-y-6">
-                <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#D4AF37]">Engagement</h4>
-                <div className="text-[10px] md:text-[11px] tracking-[0.2em] uppercase space-y-4 opacity-60">
-                  <div className="space-y-1">
-                    <p className="font-bold text-white mb-2">Ph: 03 9614 4531</p>
+                <h4 className="text-[10px] tracking-[0.42em] uppercase font-bold text-[#e5ca8b]">Engagement</h4>
+                <div className="text-[10px] md:text-[11px] tracking-[0.22em] uppercase space-y-4 text-[#cbbba0]">
+                  <div className="space-y-1.5">
+                    <p className="font-bold text-[#f2e6cf] mb-2">Ph: 03 9614 4531</p>
                     <p>0061 0430 244 149</p>
                     <p>0061 0452 482 019</p>
-                    <p className="text-[#D4AF37] pt-1">Order WhatsApp: {PAKIZAAH_ORDER_WHATSAPP_DISPLAY}</p>
+                    <p className="text-[#e5ca8b] pt-1 font-semibold">Order WhatsApp: {PAKIZAAH_ORDER_WHATSAPP_DISPLAY}</p>
                   </div>
-                  <div className="pt-4 border-t border-white/5">
-                    <p className="text-[9px] opacity-40">Thomastown, Melbourne</p>
+                  <div className="pt-4 border-t border-[#c9a259]/15">
+                    <p className="text-[9px] text-[#b5a387]">Thomastown, Melbourne</p>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-4 md:space-y-6">
-                <h4 className="text-[10px] tracking-[0.4em] uppercase font-bold text-[#D4AF37]">Atelier Hours</h4>
-                <div className="text-[10px] md:text-[11px] tracking-[0.2em] uppercase opacity-60 space-y-2">
-                  <p className="font-bold text-white">Everyday</p>
+                <h4 className="text-[10px] tracking-[0.42em] uppercase font-bold text-[#e5ca8b]">Atelier Hours</h4>
+                <div className="text-[10px] md:text-[11px] tracking-[0.22em] uppercase text-[#cbbba0] space-y-2">
+                  <p className="font-bold text-[#f2e6cf]">Everyday</p>
                   <p>11:30 AM — 02:30 PM</p>
                   <p>05:30 PM — 08:00 PM</p>
                 </div>
@@ -3278,18 +3323,18 @@ const PakizaahApp = () => {
             </div>
           </div>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-12 text-[9px] md:text-[10px] tracking-[0.4em] md:tracking-[0.6em] uppercase font-bold items-center justify-items-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-12 text-[9px] md:text-[10px] tracking-[0.4em] md:tracking-[0.55em] uppercase font-bold items-center justify-items-center">
             <button 
               onClick={() => setActivePage('collections')} 
-              className="px-4 py-2.5 rounded border border-[#D4AF37]/50 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/25 transition-all uppercase text-center text-[#D4AF37] animate-exclusive-flicker flex items-center justify-center gap-1.5"
+              className="px-4 py-2.5 rounded border border-[#c9a259]/55 bg-[#c9a259]/12 hover:bg-[#c9a259]/25 transition-all uppercase text-center text-[#e5ca8b] animate-exclusive-flicker flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4AF37] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#D4AF37]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c9a259] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#e5ca8b]"></span>
               </span>
               Exclusive Sale
             </button>
-            <button onClick={() => setActivePage('home')} className="opacity-30 hover:opacity-100 transition-opacity uppercase text-center text-white cursor-pointer">Heritage</button>
+            <button onClick={() => setActivePage('home')} className="text-[#cbbba0]/60 hover:text-[#e5ca8b] transition-colors uppercase text-center cursor-pointer">Heritage</button>
             <button
               onClick={() => {
                 setActivePage('home');
@@ -3297,14 +3342,14 @@ const PakizaahApp = () => {
                   document.getElementById('shopping-policies')?.scrollIntoView({ behavior: 'smooth' });
                 }, 120);
               }}
-              className="opacity-50 hover:opacity-100 hover:text-[#D4AF37] transition-all uppercase text-center text-white cursor-pointer"
+              className="text-[#cbbba0]/80 hover:text-[#e5ca8b] transition-all uppercase text-center cursor-pointer"
             >
               Policies
             </button>
-            <button disabled className="opacity-10 transition-opacity uppercase text-center cursor-default text-white">Social</button>
+            <button disabled className="text-[#cbbba0]/25 uppercase text-center cursor-default">Social</button>
           </div>
 
-          <div className="flex flex-col md:flex-row justify-between items-center pt-16 md:pt-24 border-t border-white/5 gap-8 md:gap-12 opacity-30 text-center">
+          <div className="flex flex-col md:flex-row justify-between items-center pt-14 md:pt-20 border-t border-[#c9a259]/15 gap-8 md:gap-12 text-[#cbbba0]/55 text-center">
             <p className="text-[8px] tracking-[0.4em] md:tracking-[0.5em] uppercase">© 2024 Pakizaah International. All Rights Reserved.</p>
             <div className="flex gap-8 md:gap-12 text-[8px] md:text-[9px] tracking-[0.4em] md:tracking-[0.5em] uppercase">
               <span>Privacy</span>
