@@ -67,6 +67,17 @@
     user-select: none !important;
     -webkit-user-drag: none !important;
   }
+
+  .clean-luxury-video::-webkit-media-controls,
+  .clean-luxury-video::-webkit-media-controls-enclosure,
+  .clean-luxury-video::-webkit-media-controls-panel,
+  .clean-luxury-video::-webkit-media-controls-timeline,
+  .clean-luxury-video::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
 }
 
 @layer utilities {

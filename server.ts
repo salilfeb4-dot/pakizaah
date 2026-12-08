@@ -67,10 +67,18 @@ async function startServer() {
     }
 
     const controller = new AbortController();
-    req.on('close', () => controller.abort());
+    res.on('close', () => {
+      if (!res.writableEnded) {
+        controller.abort();
+      }
+    });
+
+    const candidateUrls = [
+      `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`,
+      `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}&confirm=t`,
+    ];
 
     try {
-      const driveUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
       const headers: Record<string, string> = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       };
@@ -78,22 +86,37 @@ async function startServer() {
         headers['Range'] = req.headers.range;
       }
 
-      const upstream = await fetch(driveUrl, {
-        headers,
-        redirect: 'follow',
-        signal: controller.signal,
-      });
+      let upstream: globalThis.Response | null = null;
+      for (const candidateUrl of candidateUrls) {
+        const attempt = await fetch(candidateUrl, {
+          headers,
+          redirect: 'follow',
+          signal: controller.signal,
+        });
+        const ct = attempt.headers.get('content-type') || '';
+        if (attempt.ok && !ct.includes('text/html')) {
+          upstream = attempt;
+          break;
+        }
+        try {
+          await attempt.body?.cancel();
+        } catch {
+          // ignore body cancel error
+        }
+      }
 
-      const contentType = upstream.headers.get('content-type') || '';
-      if (!upstream.ok || contentType.includes('text/html')) {
+      if (!upstream) {
         return res.status(404).json({ error: 'Video stream unavailable from Google Drive' });
       }
 
+      const contentType = upstream.headers.get('content-type') || '';
       const resolvedContentType =
         contentType && !contentType.includes('octet-stream') ? contentType : 'video/mp4';
 
       res.status(upstream.status);
       res.setHeader('Content-Type', resolvedContentType);
+      res.setHeader('Content-Disposition', 'inline');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       res.setHeader('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
       res.setHeader('Cache-Control', 'public, max-age=3600');
 
@@ -103,7 +126,12 @@ async function startServer() {
       const contentRange = upstream.headers.get('content-range');
       if (contentRange) res.setHeader('Content-Range', contentRange);
 
-      if (!upstream.body) {
+      if (req.method === 'HEAD' || !upstream.body) {
+        try {
+          await upstream.body?.cancel();
+        } catch {
+          // ignore
+        }
         return res.end();
       }
 

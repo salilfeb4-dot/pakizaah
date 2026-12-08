@@ -426,14 +426,16 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [driveStreamFailed, setDriveStreamFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [isMuted, setIsMuted] = useState(muted);
 
   const trimmed = (videoUrl || '').trim();
   const isFsVideo = isFirestoreVideoUrl(trimmed);
   const driveId =
-    trimmed.includes('drive.google.com') || trimmed.includes('googledrive.com')
+    trimmed.includes('drive.google.com') ||
+    trimmed.includes('googledrive.com') ||
+    trimmed.includes('drive.usercontent.google.com')
       ? extractGoogleDriveFileId(trimmed)
       : null;
   const youtubeEmbed = extractYouTubeEmbedUrl(trimmed);
@@ -448,7 +450,7 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
 
   useEffect(() => {
     setLoadError(null);
-    setDriveStreamFailed(false);
+    setRetryCount(0);
     setIsPlaying(autoPlay);
     setIsBuffering(true);
     if (!isFsVideo) {
@@ -480,20 +482,6 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
   }, [trimmed, isFsVideo, db, autoPlay]);
 
   if (!trimmed) return null;
-
-  // Fallback to Google Drive iframe only if direct clean streaming fails
-  if (driveId && driveStreamFailed) {
-    return (
-      <iframe
-        key={`drive-video-${driveId}`}
-        src={`https://drive.google.com/file/d/${driveId}/preview`}
-        title="Product Video"
-        className={cn('w-full h-full min-h-[280px] border-0 bg-black', className)}
-        allow="autoplay; fullscreen"
-        allowFullScreen
-      />
-    );
-  }
 
   if (youtubeEmbed) {
     return (
@@ -545,6 +533,18 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
       >
         <AlertTriangle className="w-7 h-7 text-[#e5ca8b]" />
         <p className="text-xs text-[#f2e6cf] max-w-sm leading-relaxed">{loadError}</p>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setLoadError(null);
+            setIsBuffering(true);
+            setRetryCount((prev) => prev + 1);
+          }}
+          className="px-4 py-1.5 border border-[#c9a259]/50 bg-[#c9a259]/15 hover:bg-[#c9a259] hover:text-[#14100b] text-[#e5ca8b] text-[10px] tracking-[0.25em] uppercase font-bold transition-colors cursor-pointer"
+        >
+          Retry Video
+        </button>
         {isAdmin && trimmed.startsWith('/uploads/') && (
           <p className="text-[10px] text-[#cbbba0] max-w-sm leading-relaxed">
             This video was saved to temporary storage before publishing. Please re-upload it now to
@@ -558,7 +558,7 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
   const finalSrc = isFsVideo
     ? resolvedBlobUrl || ''
     : driveId
-      ? `/api/drive-video/${driveId}`
+      ? `/api/drive-video/${driveId}${retryCount > 0 ? `?r=${retryCount}` : ''}`
       : sanitizeMediaUrl(trimmed, true);
   if (!finalSrc) return null;
 
@@ -592,8 +592,9 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
 
   const handleVideoError = () => {
     setIsBuffering(false);
-    if (driveId && !driveStreamFailed) {
-      setDriveStreamFailed(true);
+    if (driveId && retryCount < 1) {
+      setIsBuffering(true);
+      setRetryCount(1);
       return;
     }
     if (trimmed.startsWith('/uploads/')) {
@@ -602,7 +603,7 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
       );
     } else {
       setLoadError(
-        'Unable to play this video link. If using Google Drive, make sure sharing is set to "Anyone with the link".'
+        'Unable to stream this video right now. If using Google Drive, please make sure sharing is set to "Anyone with the link".'
       );
     }
   };
@@ -631,7 +632,7 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
       onClick={showControls ? togglePlay : undefined}
       onError={handleVideoError}
       className={cn(
-        'max-w-full max-h-full w-auto h-auto object-contain bg-black',
+        'clean-luxury-video max-w-full max-h-full w-auto h-auto object-contain bg-black outline-none',
         showControls && 'cursor-pointer',
         className
       )}
