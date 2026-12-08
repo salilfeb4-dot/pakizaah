@@ -5,6 +5,7 @@ import cors from 'cors';
 import nodemailer from 'nodemailer';
 import multer from 'multer';
 import fs from 'fs';
+import { Readable } from 'stream';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,6 +57,72 @@ async function startServer() {
     console.log('✅ File uploaded successfully:', req.file.path, 'Size:', req.file.size);
     const fileUrl = `/uploads/${req.file.filename}`;
     res.json({ success: true, url: fileUrl });
+  });
+
+  // Stream Google Drive videos directly with Range support so native <video> plays cleanly without Drive's iframe controls
+  app.get('/api/drive-video/:id', async (req: Request, res: Response) => {
+    const id = req.params.id;
+    if (!id || !/^[a-zA-Z0-9_-]{20,80}$/.test(id)) {
+      return res.status(400).json({ error: 'Invalid Google Drive file ID' });
+    }
+
+    const controller = new AbortController();
+    req.on('close', () => controller.abort());
+
+    try {
+      const driveUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
+      const headers: Record<string, string> = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      };
+      if (req.headers.range) {
+        headers['Range'] = req.headers.range;
+      }
+
+      const upstream = await fetch(driveUrl, {
+        headers,
+        redirect: 'follow',
+        signal: controller.signal,
+      });
+
+      const contentType = upstream.headers.get('content-type') || '';
+      if (!upstream.ok || contentType.includes('text/html')) {
+        return res.status(404).json({ error: 'Video stream unavailable from Google Drive' });
+      }
+
+      const resolvedContentType =
+        contentType && !contentType.includes('octet-stream') ? contentType : 'video/mp4';
+
+      res.status(upstream.status);
+      res.setHeader('Content-Type', resolvedContentType);
+      res.setHeader('Accept-Ranges', upstream.headers.get('accept-ranges') || 'bytes');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+
+      const contentLength = upstream.headers.get('content-length');
+      if (contentLength) res.setHeader('Content-Length', contentLength);
+
+      const contentRange = upstream.headers.get('content-range');
+      if (contentRange) res.setHeader('Content-Range', contentRange);
+
+      if (!upstream.body) {
+        return res.end();
+      }
+
+      const nodeStream = Readable.fromWeb(upstream.body as any);
+      nodeStream.on('error', () => {
+        if (!res.headersSent) {
+          res.status(502).end();
+        } else {
+          res.end();
+        }
+      });
+      nodeStream.pipe(res);
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
+      console.error('Drive video proxy error:', err?.message || err);
+      if (!res.headersSent) {
+        res.status(502).json({ error: 'Failed to stream Google Drive video' });
+      }
+    }
   });
 
   // Email API Route

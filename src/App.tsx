@@ -757,19 +757,19 @@ const ProductDetailModal = ({
             isFullScreen ? "max-w-full h-full rounded-none" : "max-w-[95vw] md:max-w-screen-2xl max-h-[95vh]"
           )}
         >
-          <div className="absolute top-8 right-8 z-[200] flex gap-4">
+          <div className="absolute top-4 right-4 md:top-8 md:right-8 z-[200] flex gap-2.5 md:gap-4">
             <button 
               onClick={() => setIsFullScreen(!isFullScreen)}
-              className="p-3 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] rounded-full transition-all border border-[#c9a259]/40 group backdrop-blur-sm cursor-pointer"
+              className="p-2.5 md:p-3 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] rounded-full transition-all border border-[#c9a259]/40 group backdrop-blur-sm cursor-pointer"
               title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
             >
-              {isFullScreen ? <Minimize2 className="w-6 h-6" /> : <Maximize2 className="w-6 h-6" />}
+              {isFullScreen ? <Minimize2 className="w-5 h-5 md:w-6 md:h-6" /> : <Maximize2 className="w-5 h-5 md:w-6 md:h-6" />}
             </button>
             <button 
               onClick={onClose}
-              className="p-3 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] rounded-full transition-all border border-[#c9a259]/40 group backdrop-blur-sm cursor-pointer"
+              className="p-2.5 md:p-3 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] rounded-full transition-all border border-[#c9a259]/40 group backdrop-blur-sm cursor-pointer"
             >
-              <X className="w-6 h-6 group-hover:scale-110 transition-transform" />
+              <X className="w-5 h-5 md:w-6 md:h-6 group-hover:scale-110 transition-transform" />
             </button>
           </div>
 
@@ -779,30 +779,33 @@ const ProductDetailModal = ({
             isFullScreen ? "w-full h-full" : "w-full md:w-[65%] h-[50vh] md:h-auto border-r border-[#c9a259]/20"
           )}>
             {!isActiveVideo && (
-              <div className="absolute top-8 left-8 z-[110] flex gap-4">
+              <div className="absolute top-4 left-4 md:top-8 md:left-8 z-[110] flex gap-2.5 md:gap-4">
                 <button 
                   onClick={() => setScale(prev => Math.min(prev + 0.5, 5))}
-                  className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
+                  className="p-2.5 md:p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
                 >
-                  <Plus className="w-5 h-5" />
+                  <Plus className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
                 <button 
                   onClick={() => setScale(prev => Math.max(prev - 0.5, 0.5))}
-                  className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
+                  className="p-2.5 md:p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
                 >
-                  <Minus className="w-5 h-5" />
+                  <Minus className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
               </div>
             )}
 
             {isActiveVideo && (
-              <div className="absolute top-8 left-8 z-[110] inline-flex items-center gap-2 px-3.5 py-2 bg-[#14100b]/85 border border-[#c9a259]/45 text-[#e5ca8b] text-[9px] tracking-[0.3em] uppercase font-bold backdrop-blur-sm">
-                <Film className="w-3.5 h-3.5" />
+              <div className="absolute top-4 left-4 md:top-8 md:left-8 z-[110] inline-flex items-center gap-2 px-3 py-1.5 md:px-3.5 md:py-2 bg-[#14100b]/85 border border-[#c9a259]/45 text-[#e5ca8b] text-[8px] md:text-[9px] tracking-[0.25em] md:tracking-[0.3em] uppercase font-bold backdrop-blur-sm">
+                <Film className="w-3 h-3 md:w-3.5 md:h-3.5" />
                 Product Video
               </div>
             )}
             
-            <motion.div className="w-full h-full flex items-center justify-center p-4 pb-24 md:pb-24">
+            <motion.div className={cn(
+              "w-full h-full flex items-center justify-center p-2.5 md:p-4",
+              mediaItems.length > 1 ? "pb-20 md:pb-24" : "pb-3 md:pb-4"
+            )}>
               {isActiveVideo ? (
                 <div className="w-full h-full flex items-center justify-center">
                   <ProductVideoPlayer
@@ -811,7 +814,7 @@ const ProductDetailModal = ({
                     sanitizeMediaUrl={sanitizeMediaUrl}
                     poster={product.image && !isVideoMediaUrl(product.image) ? sanitizeMediaUrl(product.image) : undefined}
                     autoPlay={true}
-                    muted={false}
+                    muted={true}
                     loop={true}
                     isAdmin={!!isAdmin}
                     className="shadow-2xl border border-[#c9a259]/25"
@@ -838,7 +841,7 @@ const ProductDetailModal = ({
             </motion.div>
 
             {mediaItems.length > 1 && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[130] flex gap-3 bg-[#14100b]/85 backdrop-blur-md p-2 rounded-lg border border-[#c9a259]/30 shadow-2xl max-w-[92%] overflow-x-auto">
+              <div className="absolute bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 z-[130] flex gap-2.5 md:gap-3 bg-[#14100b]/85 backdrop-blur-md p-1.5 md:p-2 rounded-lg border border-[#c9a259]/30 shadow-2xl max-w-[92%] overflow-x-auto">
                 {mediaItems.map((item, idx) => (
                   <button
                     key={`${item.label}-${idx}`}

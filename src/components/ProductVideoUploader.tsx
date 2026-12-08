@@ -4,6 +4,9 @@ import {
   Upload,
   Trash2,
   Play,
+  Pause,
+  Volume2,
+  VolumeX,
   Loader2,
   CheckCircle2,
   Link2,
@@ -418,9 +421,14 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
   isAdmin = false,
   showControls = true,
 }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [resolvedBlobUrl, setResolvedBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [driveStreamFailed, setDriveStreamFailed] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [isMuted, setIsMuted] = useState(muted);
 
   const trimmed = (videoUrl || '').trim();
   const isFsVideo = isFirestoreVideoUrl(trimmed);
@@ -432,7 +440,17 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
   const vimeoEmbed = extractVimeoEmbedUrl(trimmed);
 
   useEffect(() => {
+    setIsMuted(muted);
+    if (videoRef.current) {
+      videoRef.current.muted = muted;
+    }
+  }, [muted]);
+
+  useEffect(() => {
     setLoadError(null);
+    setDriveStreamFailed(false);
+    setIsPlaying(autoPlay);
+    setIsBuffering(true);
     if (!isFsVideo) {
       setResolvedBlobUrl(null);
       setIsLoading(false);
@@ -459,11 +477,12 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [trimmed, isFsVideo, db]);
+  }, [trimmed, isFsVideo, db, autoPlay]);
 
   if (!trimmed) return null;
 
-  if (driveId) {
+  // Fallback to Google Drive iframe only if direct clean streaming fails
+  if (driveId && driveStreamFailed) {
     return (
       <iframe
         key={`drive-video-${driveId}`}
@@ -536,32 +555,150 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
     );
   }
 
-  const finalSrc = isFsVideo ? resolvedBlobUrl || '' : sanitizeMediaUrl(trimmed, true);
+  const finalSrc = isFsVideo
+    ? resolvedBlobUrl || ''
+    : driveId
+      ? `/api/drive-video/${driveId}`
+      : sanitizeMediaUrl(trimmed, true);
   if (!finalSrc) return null;
 
-  return (
+  const togglePlay = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {
+        vid.muted = true;
+        setIsMuted(true);
+        vid.play().catch(() => {});
+      });
+    } else {
+      vid.pause();
+    }
+  };
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const vid = videoRef.current;
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (vid) {
+      vid.muted = nextMuted;
+      if (!nextMuted && vid.paused) {
+        vid.play().catch(() => {});
+      }
+    }
+  };
+
+  const handleVideoError = () => {
+    setIsBuffering(false);
+    if (driveId && !driveStreamFailed) {
+      setDriveStreamFailed(true);
+      return;
+    }
+    if (trimmed.startsWith('/uploads/')) {
+      setLoadError(
+        'This video file is no longer available after publishing. Please re-upload it using the Upload Video button.'
+      );
+    } else {
+      setLoadError(
+        'Unable to play this video link. If using Google Drive, make sure sharing is set to "Anyone with the link".'
+      );
+    }
+  };
+
+  const videoElement = (
     <video
+      ref={videoRef}
       key={`html5-video-${finalSrc}`}
       src={finalSrc}
       poster={poster}
-      controls={showControls}
+      controls={false}
+      controlsList="nodownload noplaybackrate"
+      disablePictureInPicture
       autoPlay={autoPlay}
-      muted={muted}
+      muted={isMuted}
       loop={loop}
       playsInline
-      onError={() => {
-        if (trimmed.startsWith('/uploads/')) {
-          setLoadError(
-            'This video file is no longer available after publishing. Please re-upload it using the Upload Video button.'
-          );
-        } else {
-          setLoadError(
-            'Unable to play this video link. If using Google Drive, make sure sharing is set to "Anyone with the link".'
-          );
-        }
+      onPlay={() => {
+        setIsPlaying(true);
+        setIsBuffering(false);
       }}
-      className={cn('max-w-full max-h-full w-auto h-auto object-contain bg-black', className)}
+      onPause={() => setIsPlaying(false)}
+      onLoadedData={() => setIsBuffering(false)}
+      onCanPlay={() => setIsBuffering(false)}
+      onWaiting={() => setIsBuffering(true)}
+      onClick={showControls ? togglePlay : undefined}
+      onError={handleVideoError}
+      className={cn(
+        'max-w-full max-h-full w-auto h-auto object-contain bg-black',
+        showControls && 'cursor-pointer',
+        className
+      )}
     />
+  );
+
+  if (!showControls) {
+    return videoElement;
+  }
+
+  return (
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      {videoElement}
+
+      {/* Subtle loading indicator while video stream starts */}
+      {isBuffering && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-[#14100b]/70 border border-[#c9a259]/45 flex items-center justify-center backdrop-blur-sm">
+            <Loader2 className="w-5 h-5 text-[#e5ca8b] animate-spin" />
+          </div>
+        </div>
+      )}
+
+      {/* Subtle antique center play icon only when paused */}
+      {!isPlaying && !isBuffering && (
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label="Play video"
+          className="absolute inset-0 flex items-center justify-center bg-[#0d0a07]/15 transition-opacity cursor-pointer"
+        >
+          <span className="w-14 h-14 rounded-full bg-[#14100b]/80 border border-[#e5ca8b]/60 text-[#e5ca8b] flex items-center justify-center shadow-2xl backdrop-blur-sm hover:scale-105 transition-transform">
+            <Play className="w-6 h-6 fill-current ml-0.5" />
+          </span>
+        </button>
+      )}
+
+      {/* Discreet antique-gold corner controls — zero progress bar clutter */}
+      <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={isPlaying ? 'Pause video' : 'Play video'}
+          title={isPlaying ? 'Pause' : 'Play'}
+          className="w-9 h-9 rounded-full bg-[#14100b]/75 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] border border-[#c9a259]/45 flex items-center justify-center backdrop-blur-sm shadow-lg transition-colors cursor-pointer"
+        >
+          {isPlaying ? (
+            <Pause className="w-4 h-4" />
+          ) : (
+            <Play className="w-4 h-4 fill-current ml-0.5" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+          title={isMuted ? 'Unmute' : 'Mute'}
+          className="w-9 h-9 rounded-full bg-[#14100b]/75 hover:bg-[#c9a259] hover:text-[#14100b] text-[#f2e6cf] border border-[#c9a259]/45 flex items-center justify-center backdrop-blur-sm shadow-lg transition-colors cursor-pointer"
+        >
+          {isMuted ? (
+            <VolumeX className="w-4 h-4" />
+          ) : (
+            <Volume2 className="w-4 h-4" />
+          )}
+        </button>
+      </div>
+    </div>
   );
 };
 
