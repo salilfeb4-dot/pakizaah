@@ -49,6 +49,7 @@ service cloud.firestore {
              (data.get('thirdImage', '') == null || data.get('thirdImage', '') is string) &&
              (data.get('fourthImage', '') == null || data.get('fourthImage', '') is string) &&
              (data.get('fifthImage', '') == null || data.get('fifthImage', '') is string) &&
+             (data.get('videoUrl', '') == null || data.get('videoUrl', '') is string) &&
              (data.get('desc', '') == null || data.get('desc', '') is string) &&
              (data.get('subcategory', '') == null || data.get('subcategory', '') is string) &&
              (data.get('wasPrice', '') == null || data.get('wasPrice', '') is string) &&

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShoppingBag, Menu, X, Instagram, Search, Play, ArrowRight, Mail, MapPin, PhoneCall, ChevronDown, Settings, LogIn, Save, Plus, Minus, ZoomIn, ZoomOut, Trash2, Upload, Phone, Link2, Maximize2, Minimize2 } from 'lucide-react';
+import { ShoppingBag, Menu, X, Instagram, Search, Play, ArrowRight, Mail, MapPin, PhoneCall, ChevronDown, Settings, LogIn, Save, Plus, Minus, ZoomIn, ZoomOut, Trash2, Upload, Phone, Link2, Maximize2, Minimize2, Film } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { cn } from './lib/utils';
 import { initializeApp } from 'firebase/app';
@@ -17,6 +17,7 @@ import {
   buildWhatsAppLink,
   buildProductInquiryMessage,
 } from './components/ShoppingPolicies';
+import { ProductVideoUploader, isVideoMediaUrl } from './components/ProductVideoUploader';
 
 // --- Firebase Initialization ---
 const app = initializeApp(firebaseConfig);
@@ -671,28 +672,68 @@ const ProductDetailModal = ({
   onAddToCart,
   isAdmin,
   onToggleSold,
-  onInquireWhatsApp
+  onInquireWhatsApp,
+  onUpdateVideo,
+  initialShowVideo = false,
 }: { 
   product: any, 
   onClose: () => void, 
   onAddToCart: (p: any) => void,
   isAdmin?: boolean,
   onToggleSold?: (id: string, currentSold: boolean) => void,
-  onInquireWhatsApp?: (p: any) => void
+  onInquireWhatsApp?: (p: any) => void,
+  onUpdateVideo?: (id: string, videoUrl: string) => void,
+  initialShowVideo?: boolean,
 }) => {
   const [scale, setScale] = useState(1);
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+
+  const mediaItems = React.useMemo(() => {
+    if (!product) return [] as Array<{ url: string; type: 'image' | 'video'; label: string }>;
+    const poses = [product.image, product.secondImage, product.thirdImage, product.fourthImage, product.fifthImage]
+      .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+      .map((url, idx) => ({
+        url,
+        type: (isVideoMediaUrl(url) ? 'video' : 'image') as 'image' | 'video',
+        label: `Pose ${idx + 1}`,
+      }));
+
+    if (typeof product.videoUrl === 'string' && product.videoUrl.trim().length > 0) {
+      poses.push({
+        url: product.videoUrl.trim(),
+        type: 'video',
+        label: 'Video',
+      });
+    }
+    return poses;
+  }, [product?.image, product?.secondImage, product?.thirdImage, product?.fourthImage, product?.fifthImage, product?.videoUrl]);
 
   useEffect(() => {
-    setCurrentImageIndex(0);
+    if (!product) return;
+    if (initialShowVideo) {
+      const videoIdx = mediaItems.findIndex((m) => m.type === 'video');
+      setCurrentMediaIndex(videoIdx >= 0 ? videoIdx : 0);
+    } else {
+      setCurrentMediaIndex(0);
+    }
     setScale(1);
-  }, [product]);
+  }, [product?.id, initialShowVideo]);
+
+  useEffect(() => {
+    if (currentMediaIndex >= mediaItems.length && mediaItems.length > 0) {
+      setCurrentMediaIndex(0);
+    }
+  }, [mediaItems.length, currentMediaIndex]);
 
   if (!product) return null;
 
-  const images = [product.image, product.secondImage, product.thirdImage, product.fourthImage, product.fifthImage].filter(Boolean);
-  const activeImg = images[currentImageIndex] || product.image;
+  const activeMedia = mediaItems[currentMediaIndex] || {
+    url: product.image || '',
+    type: isVideoMediaUrl(product.image) ? 'video' : 'image',
+    label: 'Pose 1',
+  };
+  const isActiveVideo = activeMedia.type === 'video';
 
   return (
     <AnimatePresence>
@@ -730,76 +771,122 @@ const ProductDetailModal = ({
             </button>
           </div>
 
-          {/* Left: Interactive Image */}
+          {/* Left: Interactive Image / Video Showcase */}
           <div className={cn(
             "relative bg-[#110d09] flex items-center justify-center overflow-hidden transition-all duration-700",
             isFullScreen ? "w-full h-full" : "w-full md:w-[65%] h-[50vh] md:h-auto border-r border-[#c9a259]/20"
           )}>
-            <div className="absolute top-8 left-8 z-[110] flex gap-4">
-              <button 
-                onClick={() => setScale(prev => Math.min(prev + 0.5, 5))}
-                className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
-              <button 
-                onClick={() => setScale(prev => Math.max(prev - 0.5, 0.5))}
-                className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
-              >
-                <Minus className="w-5 h-5" />
-              </button>
-            </div>
+            {!isActiveVideo && (
+              <div className="absolute top-8 left-8 z-[110] flex gap-4">
+                <button 
+                  onClick={() => setScale(prev => Math.min(prev + 0.5, 5))}
+                  className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
+                >
+                  <Plus className="w-5 h-5" />
+                </button>
+                <button 
+                  onClick={() => setScale(prev => Math.max(prev - 0.5, 0.5))}
+                  className="p-3.5 bg-[#14100b]/80 hover:bg-[#c9a259] hover:text-[#14100b] rounded-full text-[#f2e6cf] transition-all border border-[#c9a259]/40 shadow-xl cursor-pointer"
+                >
+                  <Minus className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+
+            {isActiveVideo && (
+              <div className="absolute top-8 left-8 z-[110] inline-flex items-center gap-2 px-3.5 py-2 bg-[#14100b]/85 border border-[#c9a259]/45 text-[#e5ca8b] text-[9px] tracking-[0.3em] uppercase font-bold backdrop-blur-sm">
+                <Film className="w-3.5 h-3.5" />
+                Product Video
+              </div>
+            )}
             
-            <motion.div className="w-full h-full flex items-center justify-center p-4">
-              <motion.img 
-                key={currentImageIndex}
-                initial={{ opacity: 0.3 }}
-                animate={{ opacity: 1, scale: isFullScreen ? scale * 1.1 : scale }}
-                exit={{ opacity: 0.3 }}
-                src={sanitizeMediaUrl(activeImg)}
-                alt={product.name}
-                className={cn(
-                  "max-w-full max-h-full cursor-grab active:cursor-grabbing shadow-2xl transition-all duration-700",
-                  isFullScreen ? "object-contain" : "object-contain"
-                )}
-                transition={{ type: "spring", damping: 30, stiffness: 150 }}
-                drag
-                dragConstraints={{ left: -2000, right: 2000, top: -2000, bottom: 2000 }}
-                dragElastic={0.2}
-              />
+            <motion.div className="w-full h-full flex items-center justify-center p-4 pb-24 md:pb-24">
+              {isActiveVideo ? (
+                <motion.video
+                  key={`modal-video-${currentMediaIndex}-${activeMedia.url}`}
+                  initial={{ opacity: 0.3 }}
+                  animate={{ opacity: 1 }}
+                  src={sanitizeMediaUrl(activeMedia.url, true)}
+                  poster={product.image && !isVideoMediaUrl(product.image) ? sanitizeMediaUrl(product.image) : undefined}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  className="max-w-full max-h-full w-auto h-auto object-contain shadow-2xl border border-[#c9a259]/25 bg-black"
+                />
+              ) : (
+                <motion.img 
+                  key={`modal-img-${currentMediaIndex}-${activeMedia.url}`}
+                  initial={{ opacity: 0.3 }}
+                  animate={{ opacity: 1, scale: isFullScreen ? scale * 1.1 : scale }}
+                  exit={{ opacity: 0.3 }}
+                  src={sanitizeMediaUrl(activeMedia.url)}
+                  alt={product.name}
+                  className={cn(
+                    "max-w-full max-h-full cursor-grab active:cursor-grabbing shadow-2xl transition-all duration-700",
+                    isFullScreen ? "object-contain" : "object-contain"
+                  )}
+                  transition={{ type: "spring", damping: 30, stiffness: 150 }}
+                  drag
+                  dragConstraints={{ left: -2000, right: 2000, top: -2000, bottom: 2000 }}
+                  dragElastic={0.2}
+                />
+              )}
             </motion.div>
 
-            {images.length > 1 && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[130] flex gap-3 bg-black/60 backdrop-blur-md p-2 rounded-lg border border-white/10 shadow-2xl">
-                {images.map((img, idx) => (
+            {mediaItems.length > 1 && (
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[130] flex gap-3 bg-[#14100b]/85 backdrop-blur-md p-2 rounded-lg border border-[#c9a259]/30 shadow-2xl max-w-[92%] overflow-x-auto">
+                {mediaItems.map((item, idx) => (
                   <button
-                    key={idx}
+                    key={`${item.label}-${idx}`}
+                    type="button"
                     onClick={() => {
-                      setCurrentImageIndex(idx);
+                      setCurrentMediaIndex(idx);
                       setScale(1);
                     }}
                     className={cn(
-                      "relative w-12 h-16 rounded overflow-hidden border-2 transition-all duration-300",
-                      currentImageIndex === idx 
+                      "relative w-12 h-16 shrink-0 rounded overflow-hidden border-2 transition-all duration-300 cursor-pointer",
+                      currentMediaIndex === idx 
                         ? "border-[#e5ca8b] scale-105 shadow-[0_0_12px_rgba(201,162,89,0.45)]" 
-                        : "border-[#c9a259]/20 opacity-60 hover:opacity-100"
+                        : "border-[#c9a259]/25 opacity-70 hover:opacity-100"
                     )}
                   >
-                    <img 
-                      src={sanitizeMediaUrl(img)} 
-                      alt={`Pose ${idx + 1}`} 
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute bottom-0 inset-x-0 bg-[#14100b]/75 text-[7px] text-[#f2e6cf]/90 text-center font-bold tracking-widest py-0.5 uppercase">
-                      {"Pose " + (idx + 1)}
+                    {item.type === 'video' ? (
+                      <div className="w-full h-full bg-[#1b150e] flex flex-col items-center justify-center relative">
+                        {product.image && !isVideoMediaUrl(product.image) && (
+                          <img
+                            src={sanitizeMediaUrl(product.image)}
+                            alt="Video thumbnail"
+                            className="absolute inset-0 w-full h-full object-cover opacity-40"
+                            referrerPolicy="no-referrer"
+                          />
+                        )}
+                        <span className="relative z-10 w-6 h-6 rounded-full bg-[#c9a259] text-[#14100b] flex items-center justify-center shadow-lg">
+                          <Play className="w-3 h-3 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    ) : (
+                      <img 
+                        src={sanitizeMediaUrl(item.url)} 
+                        alt={item.label} 
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    )}
+                    <div className={cn(
+                      "absolute bottom-0 inset-x-0 text-[7px] text-center font-bold tracking-widest py-0.5 uppercase",
+                      item.type === 'video'
+                        ? "bg-[#c9a259] text-[#14100b]"
+                        : "bg-[#14100b]/75 text-[#f2e6cf]/90"
+                    )}>
+                      {item.label}
                     </div>
                   </button>
                 ))}
               </div>
             )}
 
-            {product.soldOut && (
+            {product.soldOut && !isActiveVideo && (
               <div className="absolute inset-0 z-[120] flex items-center justify-center bg-[#0d0a07]/30 backdrop-blur-[0.5px] pointer-events-none select-none overflow-hidden">
                 <div className="w-[141%] bg-gradient-to-r from-[#8b6a30] via-[#e5ca8b] to-[#8b6a30] text-[#14100b] font-black text-sm md:text-lg tracking-[0.4em] uppercase py-4 text-center rotate-[-45deg] shadow-[0_4px_15px_rgba(0,0,0,0.65)] border-y-2 border-[#14100b]/25">
                   SOLD OUT
@@ -899,7 +986,7 @@ const ProductDetailModal = ({
                 <button
                   onClick={() => onToggleSold(product.id, !!product.soldOut)}
                   className={cn(
-                    "w-full py-4 md:py-5 text-[10px] md:text-[11px] tracking-[0.3em] uppercase font-bold transition-all duration-500 border flex items-center justify-center gap-2 mt-2",
+                    "w-full py-4 md:py-5 text-[10px] md:text-[11px] tracking-[0.3em] uppercase font-bold transition-all duration-500 border flex items-center justify-center gap-2 mt-2 cursor-pointer",
                     product.soldOut 
                       ? "border-[#e5ca8b] text-[#e5ca8b] bg-[#c9a259]/12 hover:bg-transparent"
                       : "border-[#c9a259]/25 text-[#d5c5ab] hover:border-[#e5ca8b] hover:text-[#e5ca8b] hover:bg-[#c9a259]/8"
@@ -909,6 +996,19 @@ const ProductDetailModal = ({
                   {product.soldOut ? "Mark as Available" : "Mark as Sold"}
                 </button>
               )}
+
+              {isAdmin && onUpdateVideo && (
+                <div className="pt-2">
+                  <ProductVideoUploader
+                    videoUrl={product.videoUrl || ''}
+                    storage={storage}
+                    sanitizeMediaUrl={sanitizeMediaUrl}
+                    onChange={(newVideoUrl) => onUpdateVideo(product.id, newVideoUrl)}
+                    label="Upload / Manage Piece Video"
+                  />
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-center gap-3 md:gap-8 py-2 md:py-4 opacity-60 text-[8px] md:text-[10px] tracking-[0.4em] uppercase">
                 <span>Hand-Loomed</span>
                 <span className="hidden md:inline">•</span>
@@ -1241,15 +1341,26 @@ const AdminPanel = ({
                                     </div>
                                   )}
                                   {onUpdateProductDetails && (
-                                    <div className="flex items-center gap-2 mt-3 bg-white/5 p-2.5 border border-white/10 rounded">
+                                    <div className="mt-2">
+                                      <ProductVideoUploader
+                                        videoUrl={p.videoUrl || ''}
+                                        storage={storage}
+                                        sanitizeMediaUrl={sanitizeMediaUrl}
+                                        onChange={(newVideoUrl) => onUpdateProductDetails(p.id, { videoUrl: newVideoUrl })}
+                                        label="Product Video (Upload or Link)"
+                                      />
+                                    </div>
+                                  )}
+                                  {onUpdateProductDetails && (
+                                    <div className="flex items-center gap-2 mt-3 bg-[#14100b]/70 p-2.5 border border-[#c9a259]/25 rounded">
                                       <input 
                                         type="checkbox"
                                         id={`admin-sold-${p.id}`}
                                         checked={!!p.soldOut}
                                         onChange={(e) => onUpdateProductDetails(p.id, { soldOut: e.target.checked })}
-                                        className="accent-[#D4AF37] h-3.5 w-3.5 cursor-pointer rounded border-white/10 bg-white/5"
+                                        className="accent-[#c9a259] h-3.5 w-3.5 cursor-pointer rounded border-[#c9a259]/30 bg-[#14100b]"
                                       />
-                                      <label htmlFor={`admin-sold-${p.id}`} className="text-[9px] tracking-[0.15em] uppercase font-bold text-[#D4AF37] select-none cursor-pointer">
+                                      <label htmlFor={`admin-sold-${p.id}`} className="text-[9px] tracking-[0.15em] uppercase font-bold text-[#e5ca8b] select-none cursor-pointer">
                                         Mark as Sold Out
                                       </label>
                                     </div>
@@ -2294,6 +2405,7 @@ const PakizaahApp = () => {
   const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+  const [openProductOnVideo, setOpenProductOnVideo] = useState(false);
   const [cart, setCart] = useState<any[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isVideoCallModalOpen, setIsVideoCallModalOpen] = useState(false);
@@ -2636,12 +2748,17 @@ const PakizaahApp = () => {
       />
 
       <ProductDetailModal 
-        product={selectedProduct} 
-        onClose={() => setSelectedProduct(null)} 
+        product={selectedProduct ? (products.find((item: any) => item.id === selectedProduct.id) || selectedProduct) : null} 
+        onClose={() => {
+          setSelectedProduct(null);
+          setOpenProductOnVideo(false);
+        }} 
         onAddToCart={addToCart} 
         isAdmin={isAdminLoggedIn}
         onToggleSold={(id, currentSold) => updateProduct(id, { soldOut: !currentSold })}
+        onUpdateVideo={(id, videoUrl) => updateProduct(id, { videoUrl })}
         onInquireWhatsApp={(product) => setWhatsappInquiryItems([product])}
+        initialShowVideo={openProductOnVideo}
       />
       
       <main>
@@ -2814,7 +2931,7 @@ const PakizaahApp = () => {
                         viewport={{ once: true }}
                         className={cn("group antique-card p-3 md:p-4", activePage !== 'home' && "scale-[0.97] origin-top")}
                       >
-                  <div className="relative aspect-[3/4] overflow-hidden mb-5 md:mb-7 bg-[#1b150e] border border-[#c9a259]/25 antique-photo-edge cursor-pointer" onClick={() => setSelectedProduct(p)}>
+                  <div className="relative aspect-[3/4] overflow-hidden mb-5 md:mb-7 bg-[#1b150e] border border-[#c9a259]/25 antique-photo-edge cursor-pointer" onClick={() => { setOpenProductOnVideo(false); setSelectedProduct(p); }}>
                     <EditableImage 
                       src={p.image}
                       secondSrc={p.secondImage}
@@ -2827,6 +2944,22 @@ const PakizaahApp = () => {
                       className="w-full h-full"
                       imageClassName="transition-all duration-700 opacity-100"
                     />
+
+                    {p.videoUrl && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenProductOnVideo(true);
+                          setSelectedProduct(p);
+                        }}
+                        className="absolute top-3.5 left-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#14100b]/85 hover:bg-[#c9a259] text-[#e5ca8b] hover:text-[#14100b] border border-[#c9a259]/60 backdrop-blur-md text-[8px] md:text-[9px] tracking-[0.25em] uppercase font-bold transition-all duration-300 shadow-xl cursor-pointer"
+                        title="Watch Product Video"
+                      >
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                        <span>Video</span>
+                      </button>
+                    )}
 
                     {isAdminLoggedIn && (
                       <div className="absolute top-4 md:top-6 right-4 md:right-6 z-[2100] flex gap-2">
@@ -2933,14 +3066,22 @@ const PakizaahApp = () => {
                             type="text"
                             value={p.fifthImage || ''}
                             onChange={(e) => updateProduct(p.id, { fifthImage: e.target.value })}
-                            className="bg-white/10 border border-[#D4AF37]/30 px-3 py-1 text-[8px] tracking-[0.2em] font-mono outline-none focus:border-[#D4AF37] w-full text-white/80"
+                            className="bg-white/10 border border-[#c9a259]/30 px-3 py-1 text-[8px] tracking-[0.2em] font-mono outline-none focus:border-[#e5ca8b] w-full text-[#f2e6cf]"
                             placeholder="Fifth Pose URL / Google Drive Link (Pose 5)"
+                          />
+                          <ProductVideoUploader
+                            compact
+                            videoUrl={p.videoUrl || ''}
+                            storage={storage}
+                            sanitizeMediaUrl={sanitizeMediaUrl}
+                            onChange={(newVideoUrl) => updateProduct(p.id, { videoUrl: newVideoUrl })}
+                            label="Product Video"
                           />
                           <input 
                             type="text"
                             value={p.desc}
                             onChange={(e) => updateProduct(p.id, { desc: e.target.value })}
-                            className="bg-white/5 border border-white/10 px-3 py-1 text-[9px] tracking-[0.2em] uppercase opacity-60 outline-none focus:border-[#D4AF37] w-full text-white"
+                            className="bg-white/5 border border-[#c9a259]/20 px-3 py-1 text-[9px] tracking-[0.2em] uppercase text-[#d5c5ab] outline-none focus:border-[#e5ca8b] w-full"
                             placeholder="Short Description"
                           />
                           <select 

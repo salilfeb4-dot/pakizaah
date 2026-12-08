@@ -26,6 +26,7 @@
         "thirdImage": { "type": "string" },
         "fourthImage": { "type": "string" },
         "fifthImage": { "type": "string" },
+        "videoUrl": { "type": "string" },
         "desc": { "type": "string" },
         "category": { "type": "string", "enum": ["apparel", "jewelry", "fabric"] },
         "soldOut": { "type": "boolean" }

@@ -230,6 +230,9 @@ export const buildProductInquiryMessage = (
         text += `• Pose ${idx + 1}: ${sanitizeMediaUrl(poseUrl)}\n`;
       });
     }
+    if (product?.videoUrl) {
+      text += `🎬 *Product Video:* ${sanitizeMediaUrl(product.videoUrl, true)}\n`;
+    }
   } else if (items.length > 1) {
     text += `I am interested in inquiring about the following pieces from my selection:\n\n`;
     items.forEach((product, idx) => {
