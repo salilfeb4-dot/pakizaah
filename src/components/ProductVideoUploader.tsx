@@ -325,6 +325,74 @@ export const uploadProductVideo = async (
   }
 };
 
+const compressImageToDataUrl = (file: File, maxDim = 1400, quality = 0.82): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Could not process image'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => reject(new Error('Could not read image file'));
+    reader.readAsDataURL(file);
+  });
+
+export const uploadPersistentMediaFile = async (
+  file: File,
+  storage: FirebaseStorage,
+  db: Firestore,
+  auth: Auth,
+  onProgress?: (pct: number) => void
+): Promise<string> => {
+  const isVideoFile =
+    file.type.startsWith('video/') ||
+    Boolean(file.name.match(/\.(mp4|webm|ogg|mov|m4v|avi|mkv)$/i));
+
+  if (isVideoFile) {
+    const { url } = await uploadProductVideo(file, storage, db, auth, onProgress);
+    return url;
+  }
+
+  if (!auth.currentUser) {
+    throw new Error(
+      'Please sign in with your admin Google account (salilfeb4@gmail.com) so uploaded images save permanently after publishing.'
+    );
+  }
+
+  try {
+    return await tryFirebaseStorageUpload(file, storage, onProgress);
+  } catch (storageErr) {
+    console.warn('Firebase Storage unavailable for image, storing compressed image directly in cloud:', storageErr);
+    onProgress?.(40);
+    const dataUrl = await compressImageToDataUrl(file, 1400, 0.82);
+    onProgress?.(100);
+    return dataUrl;
+  }
+};
+
 interface ProductVideoPlayerProps {
   videoUrl: string;
   db: Firestore;
@@ -335,6 +403,7 @@ interface ProductVideoPlayerProps {
   muted?: boolean;
   loop?: boolean;
   isAdmin?: boolean;
+  showControls?: boolean;
 }
 
 export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
@@ -347,6 +416,7 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
   muted = false,
   loop = true,
   isAdmin = false,
+  showControls = true,
 }) => {
   const [resolvedBlobUrl, setResolvedBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -474,7 +544,7 @@ export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
       key={`html5-video-${finalSrc}`}
       src={finalSrc}
       poster={poster}
-      controls
+      controls={showControls}
       autoPlay={autoPlay}
       muted={muted}
       loop={loop}

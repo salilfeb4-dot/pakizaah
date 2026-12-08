@@ -41,10 +41,10 @@ service cloud.firestore {
 
     // Helper to validate Product
     function isValidProduct(data) {
-      return data.get('id', '') is string &&
-             data.get('name', '') is string &&
+      return (data.get('id', '') == null || data.get('id', '') is string) &&
+             (data.get('name', '') == null || data.get('name', '') is string) &&
              (data.get('price', 0) == null || data.get('price', 0) is number || data.get('price', 0) is string) &&
-             data.get('image', '') is string &&
+             (data.get('image', '') == null || data.get('image', '') is string) &&
              (data.get('secondImage', '') == null || data.get('secondImage', '') is string) &&
              (data.get('thirdImage', '') == null || data.get('thirdImage', '') is string) &&
              (data.get('fourthImage', '') == null || data.get('fourthImage', '') is string) &&
@@ -55,7 +55,7 @@ service cloud.firestore {
              (data.get('wasPrice', '') == null || data.get('wasPrice', '') is string) &&
              (data.get('salePrice', '') == null || data.get('salePrice', '') is string) &&
              (data.get('soldOut', false) == null || data.get('soldOut', false) is bool) &&
-             (data.get('category', 'apparel') in ['apparel', 'jewelry', 'fabric', 'collections', 'sale']);
+             (data.get('category', 'apparel') == null || data.get('category', 'apparel') is string);
     }
 
     // Phase 4: Match Blocks

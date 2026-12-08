@@ -17,7 +17,7 @@ import {
   buildWhatsAppLink,
   buildProductInquiryMessage,
 } from './components/ShoppingPolicies';
-import { ProductVideoUploader, ProductVideoPlayer, isVideoMediaUrl } from './components/ProductVideoUploader';
+import { ProductVideoUploader, ProductVideoPlayer, isVideoMediaUrl, uploadPersistentMediaFile } from './components/ProductVideoUploader';
 
 // --- Firebase Initialization ---
 const app = initializeApp(firebaseConfig);
@@ -1546,104 +1546,36 @@ const EditableImage = ({
 
   const currentSrc = slideshowImages[activeIdx] || src;
 
-  const isVideo = typeof currentSrc === 'string' && Boolean(
-    currentSrc.split('?')[0].match(/\.(mp4|webm|ogg|mov|m4v|avi|mkv)$/i) || 
-    currentSrc.includes('export=media') || 
-    currentSrc.includes('export=download') || 
-    (currentSrc.includes('firebasestorage.googleapis.com') && currentSrc.toLowerCase().includes('.mp4')) ||
-    (currentSrc.includes('/uploads/') && currentSrc.match(/\.(mp4|webm|ogg|mov|m4v|avi|mkv)$/i))
-  );
+  const isVideo = isVideoMediaUrl(currentSrc);
 
   const [isEditingLink, setIsEditingLink] = useState(false);
   const [tempUrl, setTempUrl] = useState(src || '');
 
-  const uploadToServer = async (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      const formData = new FormData();
-      formData.append('file', file);
-      xhr.upload.addEventListener('progress', (event) => {
-        if (event.lengthComputable) {
-          const progress = Math.round((event.loaded / event.total) * 100);
-          setUploadProgress(progress);
-        }
-      });
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            const data = JSON.parse(xhr.responseText);
-            if (data.success && data.url) {
-              resolve(data.url);
-            } else {
-              reject(new Error(data.error || 'Upload failed'));
-            }
-          } catch (e) {
-            reject(new Error('Invalid response from server'));
-          }
-        } else {
-          reject(new Error(`Server returned status ${xhr.status}`));
-        }
-      };
-      xhr.onerror = () => reject(new Error('Network error uploading to server'));
-      xhr.open('POST', '/api/upload');
-      xhr.send(formData);
-    });
-  };
-
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
-    console.log('🚀 Starting upload:', file.name, 'Size:', file.size, 'Type:', file.type);
+    console.log('🚀 Starting permanent cloud upload:', file.name, 'Size:', file.size, 'Type:', file.type);
     setIsUploading(true);
     setUploadProgress(0);
 
-    const isVideoFile = file.type.startsWith('video/');
-
     try {
-      const storageRef = ref(storage, `${isVideoFile ? 'videos' : 'uploads'}/${Date.now()}-${file.name}`);
-      const uploadTask = uploadBytesResumable(storageRef, file);
-
-      uploadTask.on('state_changed', 
-        (snapshot) => {
-          const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-          setUploadProgress(progress);
-        }, 
-        async (error) => {
-          console.warn('⚠️ Firebase Storage upload notice, attempting server fallback:', error);
-          try {
-            const serverUrl = await uploadToServer(file);
-            console.log('✅ Fallback upload successful:', serverUrl);
-            onUpdate(serverUrl);
-          } catch (serverErr: any) {
-            console.error('❌ Server upload error:', serverErr);
-            alert('Upload failed: ' + (serverErr?.message || error.message));
-          } finally {
-            setIsUploading(false);
-            setUploadProgress(0);
-          }
-        }, 
-        async () => {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          console.log('✅ Upload successful. New URL:', downloadURL);
-          onUpdate(downloadURL);
-          setIsUploading(false);
-          setUploadProgress(0);
-        }
+      const permanentUrl = await uploadPersistentMediaFile(
+        file,
+        storage,
+        db,
+        auth,
+        setUploadProgress
       );
+      console.log('✅ Permanent cloud upload successful:', permanentUrl);
+      onUpdate(permanentUrl);
     } catch (err: any) {
-      console.warn('⚠️ Firebase Storage direct notice, using server upload directly:', err);
-      try {
-        const serverUrl = await uploadToServer(file);
-        console.log('✅ Direct server upload successful:', serverUrl);
-        onUpdate(serverUrl);
-      } catch (serverErr: any) {
-        console.error('❌ Server upload error:', serverErr);
-        alert('Upload failed: ' + (serverErr?.message || err?.message));
-      } finally {
-        setIsUploading(false);
-        setUploadProgress(0);
-      }
+      console.error('❌ Cloud upload error:', err);
+      alert(err?.message || 'Upload failed. Please sign in with your admin Google account (salilfeb4@gmail.com) and try again.');
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
     }
   };
   
@@ -1700,25 +1632,27 @@ const EditableImage = ({
            <span className="text-[8px] uppercase tracking-widest text-white/40">Media</span>
          </div>
       ) : isVideo ? (
-        <motion.video
-          key={`media-${imageSrc}`}
-          initial={{ opacity: 0.4 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
-          src={imageSrc}
-          className={cn("w-full h-full object-cover transition-all duration-700 brightness-100", imageClassName)}
-          autoPlay
-          muted
-          loop
-          playsInline
-          whileHover={disableHoverZoom ? {} : { scale: 1.08 }}
+        <div
+          className="w-full h-full flex items-center justify-center bg-black overflow-hidden"
           onClick={(e) => {
             if (onImageClick) {
               e.stopPropagation();
               onImageClick(currentSrc);
             }
           }}
-        />
+        >
+          <ProductVideoPlayer
+            videoUrl={currentSrc}
+            db={db}
+            sanitizeMediaUrl={sanitizeMediaUrl}
+            autoPlay={true}
+            muted={true}
+            loop={true}
+            showControls={false}
+            isAdmin={isAdmin}
+            className={cn("w-full h-full object-cover", imageClassName)}
+          />
+        </div>
       ) : (
         <motion.img 
           key={`media-${imageSrc}`}
@@ -2590,16 +2524,7 @@ const PakizaahApp = () => {
       console.warn('Blocked non-string URL update for product image:', id, url);
       return;
     }
-    // Optimistic Update
-    const oldProducts = [...products];
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, image: url } : p));
-    
-    try {
-      await setDoc(doc(db, 'products', id), { image: url }, { merge: true });
-    } catch (error) {
-      setProducts(oldProducts);
-      handleFirestoreError(error, OperationType.WRITE, `products/${id}`);
-    }
+    await updateProduct(id, { image: url });
   };
 
   const updateConfigImage = async (key: keyof AppConfig, url: any) => {
@@ -3303,33 +3228,16 @@ const PakizaahApp = () => {
                 <div className="relative aspect-video overflow-hidden group antique-frame bg-[#1b150e]">
                   {config.videoUrl ? (
                     <div className="w-full h-full">
-                      {/* For Drive links, if the direct stream fails, we use the Preview Player which is more reliable */}
-                      {(() => {
-                        const driveIdMatch = config.videoUrl.match(/([a-zA-Z0-9_-]{25,})/);
-                        const driveId = driveIdMatch ? driveIdMatch[1] : null;
-
-                        if (driveId && config.videoUrl.includes('drive.google.com')) {
-                          return (
-                            <iframe 
-                              src={`https://drive.google.com/file/d/${driveId}/preview`}
-                              className="w-full h-full border-0"
-                              allow="autoplay"
-                            />
-                          );
-                        }
-
-                        return (
-                          <video 
-                            key={config.videoUrl}
-                            src={sanitizeMediaUrl(config.videoUrl, true)}
-                            autoPlay 
-                            loop 
-                            muted 
-                            playsInline
-                            className="w-full h-full object-cover group-hover:scale-110 transition-all duration-[10000ms]"
-                          />
-                        );
-                      })()}
+                      <ProductVideoPlayer
+                        videoUrl={config.videoUrl}
+                        db={db}
+                        sanitizeMediaUrl={sanitizeMediaUrl}
+                        autoPlay={true}
+                        muted={true}
+                        loop={true}
+                        isAdmin={isAdminLoggedIn}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center italic text-[#cbbba0]/40 font-serif text-2xl">
