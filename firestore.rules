@@ -43,7 +43,7 @@ service cloud.firestore {
     function isValidProduct(data) {
       return data.get('id', '') is string &&
              data.get('name', '') is string &&
-             data.get('price', 0) is number &&
+             (data.get('price', 0) == null || data.get('price', 0) is number || data.get('price', 0) is string) &&
              data.get('image', '') is string &&
              (data.get('secondImage', '') == null || data.get('secondImage', '') is string) &&
              (data.get('thirdImage', '') == null || data.get('thirdImage', '') is string) &&
@@ -69,6 +69,16 @@ service cloud.firestore {
       allow create: if isVerifiedAdmin() && isValidId(productId) && isValidProduct(incoming());
       allow update: if isVerifiedAdmin() && isValidId(productId) && isValidProduct(incoming());
       allow delete: if isVerifiedAdmin() && isValidId(productId);
+    }
+
+    match /product_videos/{videoId} {
+      allow read: if true;
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(videoId);
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow create, update, delete: if isVerifiedAdmin();
+      }
     }
 
     match /inquiries/{inquiryId} {

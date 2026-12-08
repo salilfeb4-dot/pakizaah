@@ -1,12 +1,79 @@
-import React, { useRef, useState } from 'react';
-import { Film, Upload, Trash2, Play, Loader2, CheckCircle2, Link2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Film,
+  Upload,
+  Trash2,
+  Play,
+  Loader2,
+  CheckCircle2,
+  Link2,
+  AlertTriangle,
+  Cloud,
+} from 'lucide-react';
 import { FirebaseStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import {
+  Firestore,
+  doc,
+  setDoc,
+  getDoc,
+  getDocs,
+  collection,
+  deleteDoc,
+} from 'firebase/firestore';
+import { Auth } from 'firebase/auth';
 import { cn } from '../lib/utils';
+
+export const FIRESTORE_VIDEO_PREFIX = 'firestore-video://';
+const MAX_FIRESTORE_VIDEO_BYTES = 25 * 1024 * 1024; // 25MB persistent cloud video limit in Firestore chunks
+const CHUNK_BINARY_SIZE = 480 * 1024; // ~480KB raw bytes -> ~640KB base64 (safely under 1MB Firestore doc limit)
+
+const firestoreVideoBlobCache = new Map<string, string>();
+const firestoreVideoPendingLoads = new Map<string, Promise<string>>();
+
+export const isFirestoreVideoUrl = (url?: any): boolean =>
+  typeof url === 'string' && url.trim().startsWith(FIRESTORE_VIDEO_PREFIX);
+
+export const extractGoogleDriveFileId = (url: string): string | null => {
+  if (!url) return null;
+  const trimmed = url.trim();
+  const dMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (dMatch) return dMatch[1];
+  const idMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+  if (idMatch) return idMatch[1];
+  if (trimmed.includes('drive.google.com') || trimmed.includes('googledrive.com')) {
+    const fallback = trimmed.match(/([a-zA-Z0-9_-]{25,})/);
+    if (fallback) return fallback[1];
+  }
+  return null;
+};
+
+export const extractYouTubeEmbedUrl = (url: string): string | null => {
+  if (!url) return null;
+  const trimmed = url.trim();
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+  ];
+  for (const rx of patterns) {
+    const m = trimmed.match(rx);
+    if (m?.[1]) {
+      return `https://www.youtube.com/embed/${m[1]}?rel=0&playsinline=1`;
+    }
+  }
+  return null;
+};
+
+export const extractVimeoEmbedUrl = (url: string): string | null => {
+  if (!url) return null;
+  const m = url.trim().match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return m?.[1] ? `https://player.vimeo.com/video/${m[1]}` : null;
+};
 
 export const isVideoMediaUrl = (url?: any): boolean => {
   if (!url || typeof url !== 'string') return false;
   const trimmed = url.trim();
   if (!trimmed) return false;
+  if (isFirestoreVideoUrl(trimmed)) return true;
+  if (extractYouTubeEmbedUrl(trimmed) || extractVimeoEmbedUrl(trimmed)) return true;
   const lower = trimmed.toLowerCase();
   const basePath = lower.split('?')[0];
   return Boolean(
@@ -21,96 +88,421 @@ export const isVideoMediaUrl = (url?: any): boolean => {
   );
 };
 
-export const uploadProductVideo = async (
+const uint8ArrayToBase64 = (bytes: Uint8Array): string => {
+  let binary = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    const slice = bytes.subarray(i, Math.min(i + step, bytes.length));
+    binary += String.fromCharCode.apply(null, Array.from(slice));
+  }
+  return btoa(binary);
+};
+
+const base64ToUint8Array = (b64: string): Uint8Array => {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+};
+
+const uploadVideoToFirestoreVault = async (
+  file: File,
+  db: Firestore,
+  onProgress?: (pct: number) => void
+): Promise<string> => {
+  if (file.size > MAX_FIRESTORE_VIDEO_BYTES) {
+    throw new Error(
+      'Video is larger than 25MB. Please compress it under 25MB to upload directly, or upload it to Google Drive / YouTube and paste the link below.'
+    );
+  }
+
+  onProgress?.(5);
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const totalChunks = Math.max(1, Math.ceil(bytes.length / CHUNK_BINARY_SIZE));
+  const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const mimeType =
+    file.type ||
+    (file.name.toLowerCase().endsWith('.webm')
+      ? 'video/webm'
+      : file.name.toLowerCase().endsWith('.mov')
+      ? 'video/mp4'
+      : 'video/mp4');
+
+  // Upload chunks in small parallel batches of 3 for speed + smooth progress
+  let completed = 0;
+  const batchSize = 3;
+  for (let start = 0; start < totalChunks; start += batchSize) {
+    const batchPromises: Promise<void>[] = [];
+    for (let idx = start; idx < Math.min(start + batchSize, totalChunks); idx++) {
+      const slice = bytes.subarray(idx * CHUNK_BINARY_SIZE, (idx + 1) * CHUNK_BINARY_SIZE);
+      const b64 = uint8ArrayToBase64(slice);
+      batchPromises.push(
+        setDoc(doc(db, 'product_videos', videoId, 'chunks', String(idx)), {
+          index: idx,
+          data: b64,
+        }).then(() => {
+          completed += 1;
+          const pct = Math.min(94, Math.round(8 + (completed / totalChunks) * 86));
+          onProgress?.(pct);
+        })
+      );
+    }
+    await Promise.all(batchPromises);
+  }
+
+  await setDoc(doc(db, 'product_videos', videoId), {
+    id: videoId,
+    fileName: file.name,
+    mimeType,
+    size: file.size,
+    totalChunks,
+    createdAt: Date.now(),
+  });
+
+  // Prime local cache immediately so preview plays with zero delay
+  const blob = new Blob([bytes], { type: mimeType });
+  const blobUrl = URL.createObjectURL(blob);
+  firestoreVideoBlobCache.set(videoId, blobUrl);
+
+  onProgress?.(100);
+  return `${FIRESTORE_VIDEO_PREFIX}${videoId}`;
+};
+
+export const loadFirestoreVideoBlobUrl = async (
+  videoRefUrl: string,
+  db: Firestore
+): Promise<string> => {
+  const videoId = videoRefUrl.trim().slice(FIRESTORE_VIDEO_PREFIX.length);
+  if (!videoId) throw new Error('Invalid cloud video reference.');
+
+  const cached = firestoreVideoBlobCache.get(videoId);
+  if (cached) return cached;
+
+  const existingPromise = firestoreVideoPendingLoads.get(videoId);
+  if (existingPromise) return existingPromise;
+
+  const loadPromise = (async () => {
+    const metaSnap = await getDoc(doc(db, 'product_videos', videoId));
+    if (!metaSnap.exists()) {
+      throw new Error('Video not found in cloud database.');
+    }
+    const meta = metaSnap.data();
+    const mimeType = typeof meta.mimeType === 'string' && meta.mimeType ? meta.mimeType : 'video/mp4';
+
+    const chunksSnap = await getDocs(collection(db, 'product_videos', videoId, 'chunks'));
+    const sorted = chunksSnap.docs
+      .map((d) => d.data() as { index: number; data: string })
+      .sort((a, b) => a.index - b.index);
+
+    if (sorted.length === 0) {
+      throw new Error('Video data chunks are missing.');
+    }
+
+    const parts: BlobPart[] = sorted.map((c) => base64ToUint8Array(c.data) as BlobPart);
+    const blob = new Blob(parts, { type: mimeType });
+    const blobUrl = URL.createObjectURL(blob);
+    firestoreVideoBlobCache.set(videoId, blobUrl);
+    return blobUrl;
+  })();
+
+  firestoreVideoPendingLoads.set(videoId, loadPromise);
+  try {
+    return await loadPromise;
+  } finally {
+    firestoreVideoPendingLoads.delete(videoId);
+  }
+};
+
+export const deleteFirestoreVideo = async (videoRefUrl: string, db: Firestore): Promise<void> => {
+  if (!isFirestoreVideoUrl(videoRefUrl)) return;
+  const videoId = videoRefUrl.trim().slice(FIRESTORE_VIDEO_PREFIX.length);
+  if (!videoId) return;
+  try {
+    const chunksSnap = await getDocs(collection(db, 'product_videos', videoId, 'chunks'));
+    await Promise.all(chunksSnap.docs.map((d) => deleteDoc(d.ref)));
+    await deleteDoc(doc(db, 'product_videos', videoId));
+    const cached = firestoreVideoBlobCache.get(videoId);
+    if (cached) {
+      URL.revokeObjectURL(cached);
+      firestoreVideoBlobCache.delete(videoId);
+    }
+  } catch (err) {
+    console.warn('Could not clean up previous Firestore video:', err);
+  }
+};
+
+const tryFirebaseStorageUpload = (
   file: File,
   storage: FirebaseStorage,
   onProgress?: (pct: number) => void
 ): Promise<string> => {
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-
-  const uploadToServer = (): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      const formData = new FormData();
-      formData.append('file', file);
-
-      xhr.upload.addEventListener('progress', (event) => {
-        if (event.lengthComputable && onProgress) {
-          onProgress(Math.round((event.loaded / event.total) * 100));
-        }
-      });
-
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            const data = JSON.parse(xhr.responseText);
-            if (data.success && data.url) {
-              resolve(data.url);
-            } else {
-              reject(new Error(data.error || 'Video upload failed'));
-            }
-          } catch {
-            reject(new Error('Invalid upload response from server'));
-          }
-        } else {
-          reject(new Error(`Server returned status ${xhr.status}`));
-        }
-      };
-
-      xhr.onerror = () => reject(new Error('Network error uploading video'));
-      xhr.open('POST', '/api/upload');
-      xhr.send(formData);
-    });
-
   return new Promise((resolve, reject) => {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    let settled = false;
+    let lastBytes = 0;
+
     try {
       const storageRef = ref(storage, `videos/${Date.now()}-${safeName}`);
       const uploadTask = uploadBytesResumable(storageRef, file, {
         contentType: file.type || 'video/mp4',
       });
 
+      // If Firebase Storage bucket is unprovisioned or CORS-blocked, SDK retries silently for 10 mins.
+      // Abort quickly (6s stall) so we immediately switch to permanent Firestore Cloud Video Vault.
+      const stallTimer = window.setTimeout(() => {
+        if (!settled && lastBytes === 0) {
+          settled = true;
+          try {
+            uploadTask.cancel();
+          } catch {
+            // ignore cancel errors
+          }
+          reject(new Error('Firebase Storage timed out'));
+        }
+      }, 6000);
+
       uploadTask.on(
         'state_changed',
         (snapshot) => {
+          lastBytes = snapshot.bytesTransferred;
           if (snapshot.totalBytes > 0 && onProgress) {
-            const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-            onProgress(pct);
+            onProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100));
           }
         },
-        async (fbError) => {
-          console.warn('Firebase Storage video upload fallback to server:', fbError);
-          try {
-            const serverUrl = await uploadToServer();
-            resolve(serverUrl);
-          } catch (serverErr: any) {
-            reject(serverErr || fbError);
+        (err) => {
+          window.clearTimeout(stallTimer);
+          if (!settled) {
+            settled = true;
+            reject(err);
           }
         },
         async () => {
+          window.clearTimeout(stallTimer);
+          if (settled) return;
           try {
             const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+            settled = true;
             resolve(downloadURL);
           } catch (urlErr) {
-            try {
-              const serverUrl = await uploadToServer();
-              resolve(serverUrl);
-            } catch {
-              reject(urlErr);
-            }
+            settled = true;
+            reject(urlErr);
           }
         }
       );
-    } catch (initErr) {
-      uploadToServer().then(resolve).catch(() => reject(initErr));
+    } catch (err) {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
     }
   });
+};
+
+export const uploadProductVideo = async (
+  file: File,
+  storage: FirebaseStorage,
+  db: Firestore,
+  auth: Auth,
+  onProgress?: (pct: number) => void
+): Promise<{ url: string; destination: 'storage' | 'firestore' }> => {
+  if (!auth.currentUser) {
+    throw new Error(
+      'You must be signed in with your admin Google account (salilfeb4@gmail.com) so uploaded videos are saved permanently after publishing.'
+    );
+  }
+
+  try {
+    const storageUrl = await tryFirebaseStorageUpload(file, storage, onProgress);
+    return { url: storageUrl, destination: 'storage' };
+  } catch (storageErr) {
+    console.warn('Firebase Storage unavailable, saving video permanently to Firestore Cloud Vault:', storageErr);
+    onProgress?.(5);
+    const firestoreUrl = await uploadVideoToFirestoreVault(file, db, onProgress);
+    return { url: firestoreUrl, destination: 'firestore' };
+  }
+};
+
+interface ProductVideoPlayerProps {
+  videoUrl: string;
+  db: Firestore;
+  sanitizeMediaUrl: (url: any, isVideoAlt?: boolean) => string;
+  poster?: string;
+  className?: string;
+  autoPlay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  isAdmin?: boolean;
+}
+
+export const ProductVideoPlayer: React.FC<ProductVideoPlayerProps> = ({
+  videoUrl,
+  db,
+  sanitizeMediaUrl,
+  poster,
+  className,
+  autoPlay = true,
+  muted = false,
+  loop = true,
+  isAdmin = false,
+}) => {
+  const [resolvedBlobUrl, setResolvedBlobUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const trimmed = (videoUrl || '').trim();
+  const isFsVideo = isFirestoreVideoUrl(trimmed);
+  const driveId =
+    trimmed.includes('drive.google.com') || trimmed.includes('googledrive.com')
+      ? extractGoogleDriveFileId(trimmed)
+      : null;
+  const youtubeEmbed = extractYouTubeEmbedUrl(trimmed);
+  const vimeoEmbed = extractVimeoEmbedUrl(trimmed);
+
+  useEffect(() => {
+    setLoadError(null);
+    if (!isFsVideo) {
+      setResolvedBlobUrl(null);
+      setIsLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoading(true);
+    loadFirestoreVideoBlobUrl(trimmed, db)
+      .then((blobUrl) => {
+        if (!cancelled) {
+          setResolvedBlobUrl(blobUrl);
+          setIsLoading(false);
+        }
+      })
+      .catch((err: any) => {
+        if (!cancelled) {
+          console.error('Failed to load Firestore video:', err);
+          setLoadError(err?.message || 'Unable to load product video.');
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [trimmed, isFsVideo, db]);
+
+  if (!trimmed) return null;
+
+  if (driveId) {
+    return (
+      <iframe
+        key={`drive-video-${driveId}`}
+        src={`https://drive.google.com/file/d/${driveId}/preview`}
+        title="Product Video"
+        className={cn('w-full h-full min-h-[280px] border-0 bg-black', className)}
+        allow="autoplay; fullscreen"
+        allowFullScreen
+      />
+    );
+  }
+
+  if (youtubeEmbed) {
+    return (
+      <iframe
+        key={`yt-video-${youtubeEmbed}`}
+        src={youtubeEmbed}
+        title="Product Video"
+        className={cn('w-full h-full min-h-[280px] border-0 bg-black', className)}
+        allow="autoplay; encrypted-media; fullscreen"
+        allowFullScreen
+      />
+    );
+  }
+
+  if (vimeoEmbed) {
+    return (
+      <iframe
+        key={`vimeo-video-${vimeoEmbed}`}
+        src={vimeoEmbed}
+        title="Product Video"
+        className={cn('w-full h-full min-h-[280px] border-0 bg-black', className)}
+        allow="autoplay; fullscreen"
+        allowFullScreen
+      />
+    );
+  }
+
+  if (isFsVideo && isLoading) {
+    return (
+      <div
+        className={cn(
+          'w-full h-full min-h-[240px] flex flex-col items-center justify-center gap-3 bg-[#0d0a07] text-[#e5ca8b] p-6',
+          className
+        )}
+      >
+        <Loader2 className="w-7 h-7 animate-spin" />
+        <span className="text-[10px] tracking-[0.3em] uppercase">Loading Product Video...</span>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div
+        className={cn(
+          'w-full h-full min-h-[220px] flex flex-col items-center justify-center gap-3 bg-[#14100b] border border-[#c9a259]/30 text-center p-6',
+          className
+        )}
+      >
+        <AlertTriangle className="w-7 h-7 text-[#e5ca8b]" />
+        <p className="text-xs text-[#f2e6cf] max-w-sm leading-relaxed">{loadError}</p>
+        {isAdmin && trimmed.startsWith('/uploads/') && (
+          <p className="text-[10px] text-[#cbbba0] max-w-sm leading-relaxed">
+            This video was saved to temporary storage before publishing. Please re-upload it now to
+            store it permanently in the cloud.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const finalSrc = isFsVideo ? resolvedBlobUrl || '' : sanitizeMediaUrl(trimmed, true);
+  if (!finalSrc) return null;
+
+  return (
+    <video
+      key={`html5-video-${finalSrc}`}
+      src={finalSrc}
+      poster={poster}
+      controls
+      autoPlay={autoPlay}
+      muted={muted}
+      loop={loop}
+      playsInline
+      onError={() => {
+        if (trimmed.startsWith('/uploads/')) {
+          setLoadError(
+            'This video file is no longer available after publishing. Please re-upload it using the Upload Video button.'
+          );
+        } else {
+          setLoadError(
+            'Unable to play this video link. If using Google Drive, make sure sharing is set to "Anyone with the link".'
+          );
+        }
+      }}
+      className={cn('max-w-full max-h-full w-auto h-auto object-contain bg-black', className)}
+    />
+  );
 };
 
 interface ProductVideoUploaderProps {
   videoUrl?: string;
   storage: FirebaseStorage;
+  db: Firestore;
+  auth: Auth;
   sanitizeMediaUrl: (url: any, isVideoAlt?: boolean) => string;
-  onChange: (newVideoUrl: string) => void;
+  onChange: (newVideoUrl: string) => Promise<void> | void;
+  onRequestGoogleSignIn?: () => void;
   compact?: boolean;
   label?: string;
 }
@@ -118,19 +510,30 @@ interface ProductVideoUploaderProps {
 export const ProductVideoUploader: React.FC<ProductVideoUploaderProps> = ({
   videoUrl = '',
   storage,
+  db,
+  auth,
   sanitizeMediaUrl,
   onChange,
+  onRequestGoogleSignIn,
   compact = false,
   label = 'Product Video Showcase',
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
 
   const hasVideo = Boolean(videoUrl && videoUrl.trim());
-  const resolvedVideoSrc = hasVideo ? sanitizeMediaUrl(videoUrl, true) : '';
+  const isEphemeralUpload = hasVideo && videoUrl.trim().startsWith('/uploads/');
+  const isCloudSaved =
+    hasVideo &&
+    !isEphemeralUpload &&
+    (isFirestoreVideoUrl(videoUrl) ||
+      videoUrl.includes('firebasestorage.googleapis.com') ||
+      videoUrl.startsWith('http'));
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -146,28 +549,85 @@ export const ProductVideoUploader: React.FC<ProductVideoUploaderProps> = ({
       return;
     }
 
-    const maxBytes = 200 * 1024 * 1024; // 200MB matching server limit
-    if (file.size > maxBytes) {
-      setError('Video file exceeds the 200MB limit.');
-      return;
-    }
-
+    const previousUrl = videoUrl;
     setError(null);
+    setStatusMessage(null);
     setIsUploading(true);
     setProgress(0);
 
     try {
-      const uploadedUrl = await uploadProductVideo(file, storage, setProgress);
-      onChange(uploadedUrl);
+      const { url: uploadedUrl } = await uploadProductVideo(
+        file,
+        storage,
+        db,
+        auth,
+        setProgress
+      );
+
+      setIsUploading(false);
+      setIsSaving(true);
+      await onChange(uploadedUrl);
+
+      // Clean up old Firestore video chunks if replacing one
+      if (previousUrl && previousUrl !== uploadedUrl && isFirestoreVideoUrl(previousUrl)) {
+        deleteFirestoreVideo(previousUrl, db);
+      }
+
       setShowPreview(true);
+      setStatusMessage('Saved permanently to cloud — visible after publishing.');
     } catch (err: any) {
-      console.error('Product video upload failed:', err);
-      setError(err?.message || 'Could not upload video. Please try again.');
+      console.error('Product video upload/save failed:', err);
+      const rawMsg = err?.message || 'Could not upload video. Please try again.';
+      if (rawMsg.includes('Missing or insufficient permissions') || rawMsg.includes('permission-denied')) {
+        setError(
+          'Cloud save blocked by permissions. Please sign in with your admin Google account (salilfeb4@gmail.com) and try again.'
+        );
+      } else {
+        setError(rawMsg);
+      }
     } finally {
       setIsUploading(false);
+      setIsSaving(false);
       setProgress(0);
     }
   };
+
+  const handleRemoveVideo = async () => {
+    const oldUrl = videoUrl;
+    setError(null);
+    setStatusMessage(null);
+    setIsSaving(true);
+    try {
+      await onChange('');
+      setShowPreview(false);
+      if (oldUrl && isFirestoreVideoUrl(oldUrl)) {
+        deleteFirestoreVideo(oldUrl, db);
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Could not remove video.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleManualUrlChange = async (newVal: string) => {
+    setError(null);
+    setStatusMessage(null);
+    try {
+      await onChange(newVal);
+    } catch (err: any) {
+      const rawMsg = err?.message || 'Could not save video link.';
+      if (rawMsg.includes('Missing or insufficient permissions') || rawMsg.includes('permission-denied')) {
+        setError(
+          'Could not save to cloud. Please sign in with your admin Google account (salilfeb4@gmail.com).'
+        );
+      } else {
+        setError(rawMsg);
+      }
+    }
+  };
+
+  const isBusy = isUploading || isSaving;
 
   return (
     <div
@@ -192,16 +652,22 @@ export const ProductVideoUploader: React.FC<ProductVideoUploaderProps> = ({
           <span className="text-[9px] tracking-[0.22em] uppercase font-bold text-[#e5ca8b]">
             {label}
           </span>
-          {hasVideo && !isUploading && (
+          {isCloudSaved && !isBusy && (
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#25D366]/15 border border-[#25D366]/35 text-[#5ce18c] text-[7px] tracking-[0.18em] uppercase font-bold">
-              <CheckCircle2 className="w-2.5 h-2.5" />
-              Ready
+              <Cloud className="w-2.5 h-2.5" />
+              Cloud Saved
+            </span>
+          )}
+          {isEphemeralUpload && !isBusy && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-500/15 border border-amber-400/45 text-amber-300 text-[7px] tracking-[0.15em] uppercase font-bold">
+              <AlertTriangle className="w-2.5 h-2.5" />
+              Re-upload Needed
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-1.5">
-          {hasVideo && !isUploading && (
+          {hasVideo && !isBusy && (
             <>
               <button
                 type="button"
@@ -214,10 +680,7 @@ export const ProductVideoUploader: React.FC<ProductVideoUploaderProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  onChange('');
-                  setShowPreview(false);
-                }}
+                onClick={handleRemoveVideo}
                 className="inline-flex items-center gap-1 px-2 py-1 border border-red-500/35 bg-red-500/10 hover:bg-red-500/25 text-red-300 text-[8px] tracking-[0.15em] uppercase font-bold transition-colors cursor-pointer"
                 title="Remove Product Video"
               >
@@ -228,14 +691,14 @@ export const ProductVideoUploader: React.FC<ProductVideoUploaderProps> = ({
 
           <button
             type="button"
-            disabled={isUploading}
+            disabled={isBusy}
             onClick={() => fileInputRef.current?.click()}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 antique-btn-primary text-[8px] tracking-[0.2em] uppercase font-bold transition-all disabled:opacity-50 cursor-pointer"
           >
-            {isUploading ? (
+            {isBusy ? (
               <>
                 <Loader2 className="w-3 h-3 animate-spin" />
-                <span>{progress}%</span>
+                <span>{isSaving ? 'Saving...' : `${progress}%`}</span>
               </>
             ) : (
               <>
@@ -247,51 +710,81 @@ export const ProductVideoUploader: React.FC<ProductVideoUploaderProps> = ({
         </div>
       </div>
 
+      {/* Warning if older ephemeral /uploads/ video is detected */}
+      {isEphemeralUpload && !isBusy && (
+        <div className="p-2 bg-amber-500/10 border border-amber-400/35 text-[9px] text-amber-200 leading-relaxed">
+          This video was saved temporarily and will not show after publishing. Click{' '}
+          <strong>Replace Video</strong> to upload it permanently to cloud storage.
+        </div>
+      )}
+
       {/* Upload Progress Bar */}
-      {isUploading && (
+      {isBusy && (
         <div className="space-y-1">
           <div className="w-full h-1.5 bg-[#1b150e] overflow-hidden border border-[#c9a259]/25">
             <div
               className="h-full bg-gradient-to-r from-[#8b6a30] via-[#e5ca8b] to-[#c9a259] transition-all duration-200"
-              style={{ width: `${Math.max(progress, 6)}%` }}
+              style={{ width: `${isSaving ? 100 : Math.max(progress, 6)}%` }}
             />
           </div>
           <p className="text-[8px] tracking-[0.2em] uppercase text-[#cbbba0]">
-            Uploading product video... {progress}%
+            {isSaving
+              ? 'Saving video to cloud catalog...'
+              : `Uploading product video to cloud... ${progress}%`}
           </p>
         </div>
       )}
 
-      {/* Video URL / Google Drive Link Input */}
+      {/* Video URL / Google Drive / YouTube Link Input */}
       <div className="relative flex items-center">
         <Link2 className="w-3 h-3 text-[#c9a259]/60 absolute left-2.5 pointer-events-none" />
         <input
           type="text"
-          value={videoUrl}
-          onChange={(e) => {
-            setError(null);
-            onChange(e.target.value);
-          }}
-          placeholder="Upload a video or paste MP4 / Google Drive video link..."
-          className="w-full bg-[#1b150e]/90 border border-[#c9a259]/25 pl-7 pr-2.5 py-1.5 text-[9px] font-mono text-[#f2e6cf] placeholder:text-[#cbbba0]/40 outline-none focus:border-[#e5ca8b] transition-colors"
+          value={isFirestoreVideoUrl(videoUrl) ? '' : videoUrl}
+          onChange={(e) => handleManualUrlChange(e.target.value)}
+          placeholder={
+            isFirestoreVideoUrl(videoUrl)
+              ? 'Cloud video uploaded (or paste a new Drive / YouTube / MP4 link to replace)'
+              : 'Upload a video (up to 25MB) or paste Google Drive / YouTube / MP4 link...'
+          }
+          className="w-full bg-[#1b150e]/90 border border-[#c9a259]/25 pl-7 pr-2.5 py-1.5 text-[9px] font-mono text-[#f2e6cf] placeholder:text-[#cbbba0]/45 outline-none focus:border-[#e5ca8b] transition-colors"
         />
       </div>
 
+      {statusMessage && !error && (
+        <p className="text-[9px] text-[#5ce18c] flex items-center gap-1.5">
+          <CheckCircle2 className="w-3 h-3 shrink-0" />
+          <span>{statusMessage}</span>
+        </p>
+      )}
+
       {error && (
-        <p className="text-[9px] text-red-400 tracking-wide">{error}</p>
+        <div className="p-2 bg-red-500/10 border border-red-400/35 space-y-1.5">
+          <p className="text-[9px] text-red-300 leading-relaxed">{error}</p>
+          {onRequestGoogleSignIn && (
+            <button
+              type="button"
+              onClick={onRequestGoogleSignIn}
+              className="px-2.5 py-1 bg-[#c9a259] text-[#14100b] text-[8px] tracking-[0.2em] uppercase font-bold cursor-pointer"
+            >
+              Sign in with Google Admin
+            </button>
+          )}
+        </div>
       )}
 
       {/* Collapsible Inline Video Preview */}
       {hasVideo && showPreview && (
-        <div className="relative overflow-hidden border border-[#c9a259]/30 bg-[#0d0a07] aspect-video">
-          <video
-            key={resolvedVideoSrc}
-            src={resolvedVideoSrc}
-            controls
-            playsInline
-            muted
-            loop
-            className="w-full h-full object-contain"
+        <div className="relative overflow-hidden border border-[#c9a259]/30 bg-[#0d0a07] aspect-video flex items-center justify-center">
+          <ProductVideoPlayer
+            videoUrl={videoUrl}
+            db={db}
+            sanitizeMediaUrl={sanitizeMediaUrl}
+            autoPlay={false}
+            muted={true}
+            loop={true}
+            isAdmin={true}
+            className="w-full h-full"
           />
         </div>
       )}

@@ -230,7 +230,7 @@ export const buildProductInquiryMessage = (
         text += `• Pose ${idx + 1}: ${sanitizeMediaUrl(poseUrl)}\n`;
       });
     }
-    if (product?.videoUrl) {
+    if (product?.videoUrl && typeof product.videoUrl === 'string' && product.videoUrl.startsWith('http')) {
       text += `🎬 *Product Video:* ${sanitizeMediaUrl(product.videoUrl, true)}\n`;
     }
   } else if (items.length > 1) {

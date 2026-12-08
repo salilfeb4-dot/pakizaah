@@ -17,7 +17,7 @@ import {
   buildWhatsAppLink,
   buildProductInquiryMessage,
 } from './components/ShoppingPolicies';
-import { ProductVideoUploader, isVideoMediaUrl } from './components/ProductVideoUploader';
+import { ProductVideoUploader, ProductVideoPlayer, isVideoMediaUrl } from './components/ProductVideoUploader';
 
 // --- Firebase Initialization ---
 const app = initializeApp(firebaseConfig);
@@ -674,6 +674,7 @@ const ProductDetailModal = ({
   onToggleSold,
   onInquireWhatsApp,
   onUpdateVideo,
+  onRequestGoogleSignIn,
   initialShowVideo = false,
 }: { 
   product: any, 
@@ -682,7 +683,8 @@ const ProductDetailModal = ({
   isAdmin?: boolean,
   onToggleSold?: (id: string, currentSold: boolean) => void,
   onInquireWhatsApp?: (p: any) => void,
-  onUpdateVideo?: (id: string, videoUrl: string) => void,
+  onUpdateVideo?: (id: string, videoUrl: string) => Promise<void> | void,
+  onRequestGoogleSignIn?: () => void,
   initialShowVideo?: boolean,
 }) => {
   const [scale, setScale] = useState(1);
@@ -802,18 +804,19 @@ const ProductDetailModal = ({
             
             <motion.div className="w-full h-full flex items-center justify-center p-4 pb-24 md:pb-24">
               {isActiveVideo ? (
-                <motion.video
-                  key={`modal-video-${currentMediaIndex}-${activeMedia.url}`}
-                  initial={{ opacity: 0.3 }}
-                  animate={{ opacity: 1 }}
-                  src={sanitizeMediaUrl(activeMedia.url, true)}
-                  poster={product.image && !isVideoMediaUrl(product.image) ? sanitizeMediaUrl(product.image) : undefined}
-                  controls
-                  autoPlay
-                  loop
-                  playsInline
-                  className="max-w-full max-h-full w-auto h-auto object-contain shadow-2xl border border-[#c9a259]/25 bg-black"
-                />
+                <div className="w-full h-full flex items-center justify-center">
+                  <ProductVideoPlayer
+                    videoUrl={activeMedia.url}
+                    db={db}
+                    sanitizeMediaUrl={sanitizeMediaUrl}
+                    poster={product.image && !isVideoMediaUrl(product.image) ? sanitizeMediaUrl(product.image) : undefined}
+                    autoPlay={true}
+                    muted={false}
+                    loop={true}
+                    isAdmin={!!isAdmin}
+                    className="shadow-2xl border border-[#c9a259]/25"
+                  />
+                </div>
               ) : (
                 <motion.img 
                   key={`modal-img-${currentMediaIndex}-${activeMedia.url}`}
@@ -1002,8 +1005,11 @@ const ProductDetailModal = ({
                   <ProductVideoUploader
                     videoUrl={product.videoUrl || ''}
                     storage={storage}
+                    db={db}
+                    auth={auth}
                     sanitizeMediaUrl={sanitizeMediaUrl}
                     onChange={(newVideoUrl) => onUpdateVideo(product.id, newVideoUrl)}
+                    onRequestGoogleSignIn={onRequestGoogleSignIn}
                     label="Upload / Manage Piece Video"
                   />
                 </div>
@@ -1036,7 +1042,8 @@ const AdminPanel = ({
   onUpdateProduct, 
   onAddProduct, 
   onDeleteProduct,
-  onUpdateProductDetails
+  onUpdateProductDetails,
+  onRequestGoogleSignIn,
 }: { 
   config: AppConfig, 
   onUpdate: (c: AppConfig) => void, 
@@ -1048,7 +1055,8 @@ const AdminPanel = ({
   onUpdateProduct: (id: string, url: string) => void,
   onAddProduct: () => void,
   onDeleteProduct: (id: string) => void,
-  onUpdateProductDetails?: (id: string, updates: any) => void
+  onUpdateProductDetails?: (id: string, updates: any) => Promise<void> | void,
+  onRequestGoogleSignIn?: () => void,
 }) => {
   const [password, setPassword] = useState('');
   const [tempConfig, setTempConfig] = useState(config);
@@ -1345,8 +1353,11 @@ const AdminPanel = ({
                                       <ProductVideoUploader
                                         videoUrl={p.videoUrl || ''}
                                         storage={storage}
+                                        db={db}
+                                        auth={auth}
                                         sanitizeMediaUrl={sanitizeMediaUrl}
                                         onChange={(newVideoUrl) => onUpdateProductDetails(p.id, { videoUrl: newVideoUrl })}
+                                        onRequestGoogleSignIn={onRequestGoogleSignIn}
                                         label="Product Video (Upload or Link)"
                                       />
                                     </div>
@@ -2662,10 +2673,19 @@ const PakizaahApp = () => {
   const updateProduct = async (id: string, updates: any) => {
     // Optimistic Update
     const oldProducts = [...products];
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
-    
+    const existingProduct = products.find(p => p.id === id) || {};
+    const mergedProduct = { ...existingProduct, ...updates, id };
+    const nextProducts = products.map(p => p.id === id ? mergedProduct : p);
+    setProducts(nextProducts);
+
     try {
-      await setDoc(doc(db, 'products', id), deepSafeCopy(updates), { merge: true });
+      // Save full merged product document so default starter items (h1..h5) and new fields like videoUrl persist completely in Firestore
+      await setDoc(doc(db, 'products', id), deepSafeCopy(mergedProduct), { merge: true });
+      try {
+        localStorage.setItem('pakizaah_products', safeStringify(nextProducts));
+      } catch {
+        // Ignore storage quota errors
+      }
     } catch (error) {
       setProducts(oldProducts);
       handleFirestoreError(error, OperationType.WRITE, `products/${id}`);
@@ -2757,6 +2777,7 @@ const PakizaahApp = () => {
         isAdmin={isAdminLoggedIn}
         onToggleSold={(id, currentSold) => updateProduct(id, { soldOut: !currentSold })}
         onUpdateVideo={(id, videoUrl) => updateProduct(id, { videoUrl })}
+        onRequestGoogleSignIn={() => handleAdminLogin('salilfeb4@gmail.com')}
         onInquireWhatsApp={(product) => setWhatsappInquiryItems([product])}
         initialShowVideo={openProductOnVideo}
       />
@@ -3073,8 +3094,11 @@ const PakizaahApp = () => {
                             compact
                             videoUrl={p.videoUrl || ''}
                             storage={storage}
+                            db={db}
+                            auth={auth}
                             sanitizeMediaUrl={sanitizeMediaUrl}
                             onChange={(newVideoUrl) => updateProduct(p.id, { videoUrl: newVideoUrl })}
+                            onRequestGoogleSignIn={() => handleAdminLogin('salilfeb4@gmail.com')}
                             label="Product Video"
                           />
                           <input 
@@ -3568,6 +3592,7 @@ const PakizaahApp = () => {
         onAddProduct={addProduct}
         onDeleteProduct={deleteProduct}
         onUpdateProductDetails={updateProduct}
+        onRequestGoogleSignIn={() => handleAdminLogin('salilfeb4@gmail.com')}
       />
 
       <ImageEditorModal 
